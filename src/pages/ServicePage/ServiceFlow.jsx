@@ -5,19 +5,7 @@ import "./ServiceFlow.css";
 import logoIcon from "../../assets/images/logo-icon.webp";
 import { flowServices } from "./servicesData";
 
-/* ==========================================================================
-   LIQUID DATA SERVICE ENGINE
 
-   DOM owns the core and the seven cards (real buttons, so they stay keyboard
-   and screen-reader accessible). Canvas 2D owns everything fluid: the seven
-   streams, their droplets, orbiting particles, ripples and the cursor field.
-
-   Geometry is always measured from real DOM rects via ResizeObserver, so the
-   streams stay welded to the cards at any size.
-
-   State that the animation loop needs lives in refs, never React state — the
-   loop must not re-subscribe on every hover.
-   ========================================================================== */
 
 /* Budget notes: cost is dominated by stroked path area, so the wide glow is
    drawn only for the highlighted stream and the spine is sampled just densely
