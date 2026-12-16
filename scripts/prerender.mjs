@@ -44,9 +44,21 @@ const ROUTE_MODULES = {
   "/digital-growth": "src/pages/DigitalGrowthPage/index.js",
   "/about": "src/pages/AboutPage/About.jsx",
   "/contact": "src/pages/ContactPage/index.js",
+  "/careers": "src/pages/CareersPage/index.js",
+"/blog": "src/pages/BlogPage/index.js",
   "/404": "src/pages/NotFound.jsx",
 };
+const routeModuleFor = (path) => {
+  if (path.startsWith("/blog/")) {
+    return "src/pages/BlogPage/index.js";
+  }
 
+  if (path.startsWith("/careers/")) {
+    return "src/pages/CareersPage/index.js";
+  }
+
+  return ROUTE_MODULES[path];
+};
 /* ==========================================================================
    ASSET RESOLUTION
    ========================================================================== */
@@ -132,7 +144,7 @@ for (const route of routes) {
 
   const body = stripSvgContents(await render(route.path));
 
-  const routeCss = collectCss(manifest, ROUTE_MODULES[route.path]).filter(
+  const routeCss = collectCss(manifest, routeModuleFor(route.path)).filter(
     (file) => !baseCss.has(file),
   );
 

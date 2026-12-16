@@ -1,7 +1,7 @@
 /* ==========================================================================
    CENTRALIZED JOBS DATA — Scaalable Careers
    ========================================================================== */
-
+import { absoluteUrl } from "../lib/site";
 export const CAREERS_PATH = "/careers";
 export const JOB_CATEGORIES = [
   "All Roles",
@@ -380,14 +380,14 @@ export const careersSeo = () => ({
     title: "Careers at Scaalable | Remote Opportunities",
     description:
       "Discover remote internship and volunteer opportunities at Scaalable across Digital Marketing, AI, Creative, and Recruitment.",
-    canonical: "https://scaalable.com/careers",
+    canonical: absoluteUrl("/careers"),
   },
   jsonLd: [
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: "Careers at Scaalable",
-      url: "https://scaalable.com/careers",
+      url: absoluteUrl("/careers"),
       description:
         "Explore remote learning and internship opportunities at Scaalable.",
     },
@@ -411,7 +411,7 @@ export const jobDetailSeo = (job) => {
     meta: {
       title: `${job.title} (${job.employmentType}, ${job.workMode}) | Scaalable Careers`,
       description: `${job.summary} 100% Remote opportunity at Scaalable.`,
-      canonical: `https://scaalable.com/careers/${job.slug}`,
+      canonical: absoluteUrl(`/careers/${job.slug}`),
     },
     jsonLd: [
       {
@@ -424,7 +424,7 @@ export const jobDetailSeo = (job) => {
         hiringOrganization: {
           "@type": "Organization",
           name: "Scaalable",
-          sameAs: "https://scaalable.com",
+          sameAs: absoluteUrl("/"),
         },
         jobLocationType: "TELECOMMUTE",
         experienceRequirements: "Entry Level / Student",

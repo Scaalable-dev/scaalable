@@ -42,6 +42,11 @@ import { AI_AUTOMATION_PATH, seo as aiAutomationSeo } from "./pages/AiAutomation
 import { SOFTWARE_ENGINEERING_PATH, softwareSeo } from "./pages/SoftwareEngineeringPage/softwareEngineeringData";
 import { GROWTH_PATH, seo as growthSeo } from "./pages/DigitalGrowthPage/growthData";
 import { notFoundSeo } from "./pages/notFoundData";
+import { absoluteUrl } from "./lib/site";
+import { webPage, breadcrumbs } from "./lib/structuredData";
+
+import { blogArticles } from "./pages/BlogPage/blogArticles";
+import { JOBS, careersSeo, jobDetailSeo } from "./data/jobs";
 
 /* Each route, and the file it is written to. `out` is relative to dist/ and
    directory-style for the real pages, because a static host serves a matching
@@ -50,6 +55,50 @@ import { notFoundSeo } from "./pages/notFoundData";
    The 404 is prerendered too, to a flat 404.html rather than a directory: the
    route matches nothing in particular, so there is no path to place it at —
    it exists for the host to serve when a URL matches no file. */
+
+const blogSeo = () => ({
+  meta: {
+    title: "Blog | Scaalable Insights",
+    description:
+      "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
+    canonical: absoluteUrl("/blog"),
+  },
+  jsonLd: [
+    webPage({
+      path: "/blog",
+      title: "Blog | Scaalable Insights",
+      description:
+        "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
+      type: "CollectionPage",
+    }),
+    breadcrumbs([{ name: "Blog", path: "/blog" }]),
+  ],
+});
+
+const articleSeo = (slug) => {
+  const article = blogArticles[slug];
+
+  return {
+    meta: {
+      title: `${article.title} | Scaalable Insights`,
+      description: article.intro,
+      canonical: absoluteUrl(`/blog/${slug}`),
+    },
+    jsonLd: [
+      webPage({
+        path: `/blog/${slug}`,
+        title: article.title,
+        description: article.intro,
+        type: "Article",
+      }),
+      breadcrumbs([
+        { name: "Blog", path: "/blog" },
+        { name: article.category, path: `/blog/${slug}` },
+      ]),
+    ],
+  };
+};
+
 export const routes = [
   { path: HOME_PATH, out: "index.html", seo: homeSeo },
   { path: SERVICES_PATH, out: "services/index.html", seo: servicesSeo },
@@ -65,8 +114,28 @@ export const routes = [
   { path: GROWTH_PATH, out: "digital-growth/index.html", seo: growthSeo },
   { path: ABOUT_PATH, out: "about/index.html", seo: aboutSeo },
   { path: CONTACT_PATH, out: "contact/index.html", seo: contactSeo },
+
+  { path: "/blog", out: "blog/index.html", seo: blogSeo },
+  ...Object.keys(blogArticles).map((slug) => ({
+    path: `/blog/${slug}`,
+    out: `blog/${slug}/index.html`,
+    seo: () => articleSeo(slug),
+  })),
+
+  {
+    path: "/careers",
+    out: "careers/index.html",
+    seo: careersSeo,
+  },
+  ...JOBS.map((job) => ({
+    path: `/careers/${job.slug}`,
+    out: `careers/${job.slug}/index.html`,
+    seo: () => jobDetailSeo(job),
+  })),
+
   { path: "/404", out: "404.html", seo: notFoundSeo },
 ];
+
 
 /* domMax directly rather than main.jsx's dynamic import: the split exists to
    keep features out of the browser's eager bundle, and there is no such

@@ -35,5 +35,52 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- Careers -->
+  <url>
+    <loc>https://www.scaalable.com/careers</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/social-media-marketing-intern</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/seo-intern</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/geo-aeo-marketing-intern</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/campus-co-ordinator</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/ai-engineer-intern</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/it-consultant-intern</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/graphic-designer-intern</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/careers/hr-recruitment-intern</loc>
+  </url>
 
+  <!-- Blog -->
+  <url>
+    <loc>https://www.scaalable.com/blog</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/blog/about-scaalable</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/blog/website-design-development</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/blog/ui-ux-engineering</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/blog/search-engine-optimization</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/blog/ai-automation-solutions</loc>
+  </url>
 </urlset>
