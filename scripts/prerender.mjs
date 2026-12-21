@@ -40,6 +40,7 @@ const ROUTE_MODULES = {
   "/ui-ux-design": "src/pages/UiUxDesignPage/index.js",
   "/seo": "src/pages/SeoPage/index.js",
   "/ai-automation": "src/pages/AiAutomationPage/index.js",
+  "/it-support-managed-services": "src/pages/ItSupportPage/index.js",
   "/software-engineering": "src/pages/SoftwareEngineeringPage/index.js",
   "/digital-growth": "src/pages/DigitalGrowthPage/index.js",
   "/about": "src/pages/AboutPage/About.jsx",

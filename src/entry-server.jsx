@@ -39,13 +39,14 @@ import {
 import { UI_UX_DESIGN_PATH, uiUxSeo } from "./pages/UiUxDesignPage/uiUxDesignData";
 import { SEO_PATH, seoPageData } from "./pages/SeoPage/seoData";
 import { AI_AUTOMATION_PATH, seo as aiAutomationSeo } from "./pages/AiAutomationPage/aiAutomationData";
+import { IT_SUPPORT_PATH, itSupportSeo } from "./pages/ItSupportPage/itSupportData";
 import { SOFTWARE_ENGINEERING_PATH, softwareSeo } from "./pages/SoftwareEngineeringPage/softwareEngineeringData";
 import { GROWTH_PATH, seo as growthSeo } from "./pages/DigitalGrowthPage/growthData";
 import { notFoundSeo } from "./pages/notFoundData";
 import { absoluteUrl } from "./lib/site";
 import { webPage, breadcrumbs } from "./lib/structuredData";
 
-import { blogArticles } from "./pages/BlogPage/blogArticles";
+import { blogArticles, blogSeo } from "./pages/BlogPage/blogArticles";
 import { JOBS, careersSeo, jobDetailSeo } from "./data/jobs";
 
 /* Each route, and the file it is written to. `out` is relative to dist/ and
@@ -55,25 +56,6 @@ import { JOBS, careersSeo, jobDetailSeo } from "./data/jobs";
    The 404 is prerendered too, to a flat 404.html rather than a directory: the
    route matches nothing in particular, so there is no path to place it at —
    it exists for the host to serve when a URL matches no file. */
-
-const blogSeo = () => ({
-  meta: {
-    title: "Blog | Scaalable Insights",
-    description:
-      "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
-    canonical: absoluteUrl("/blog"),
-  },
-  jsonLd: [
-    webPage({
-      path: "/blog",
-      title: "Blog | Scaalable Insights",
-      description:
-        "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
-      type: "CollectionPage",
-    }),
-    breadcrumbs([{ name: "Blog", path: "/blog" }]),
-  ],
-});
 
 const articleSeo = (slug) => {
   const article = blogArticles[slug];
@@ -110,6 +92,7 @@ export const routes = [
   { path: UI_UX_DESIGN_PATH, out: "ui-ux-design/index.html", seo: uiUxSeo },
   { path: SEO_PATH, out: "seo/index.html", seo: seoPageData },
   { path: AI_AUTOMATION_PATH, out: "ai-automation/index.html", seo: aiAutomationSeo },
+  { path: IT_SUPPORT_PATH, out: "it-support-managed-services/index.html", seo: itSupportSeo },
   { path: SOFTWARE_ENGINEERING_PATH, out: "software-engineering/index.html", seo: softwareSeo },
   { path: GROWTH_PATH, out: "digital-growth/index.html", seo: growthSeo },
   { path: ABOUT_PATH, out: "about/index.html", seo: aboutSeo },

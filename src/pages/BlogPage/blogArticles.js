@@ -1,3 +1,25 @@
+import { absoluteUrl } from "../../lib/site";
+import { breadcrumbs, webPage } from "../../lib/structuredData";
+
+export const blogSeo = () => ({
+  meta: {
+    title: "Blog | Scaalable Insights",
+    description:
+      "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
+    canonical: absoluteUrl("/blog"),
+  },
+  jsonLd: [
+    webPage({
+      path: "/blog",
+      title: "Blog | Scaalable Insights",
+      description:
+        "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
+      type: "CollectionPage",
+    }),
+    breadcrumbs([{ name: "Blog", path: "/blog" }]),
+  ],
+});
+
 export const blogArticles = {
   "about-scaalable": {
     slug: "about-scaalable",

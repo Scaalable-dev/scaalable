@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Sparkles } from "lucide-react";
 import Container from "../../components/ui/Container";
 import HomeCTA from "../../components/sections/CTA";
+import { applyPageSeo } from "../../lib/pageMeta";
+import { blogSeo } from "./blogArticles";
 
 import "./BlogPage.css";
 
@@ -499,6 +501,10 @@ const escapeRegExp = (string) => {
 
 const BlogPage = () => {
 	const [searchQuery, setSearchQuery] = useState("");
+
+	useEffect(() => {
+		applyPageSeo(blogSeo());
+	}, []);
 
 	const normalizedQuery = searchQuery.trim().toLowerCase();
 
