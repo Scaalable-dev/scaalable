@@ -15,11 +15,8 @@ export const NAV_LIST_VARIANTS = {
   },
 };
 
-/* Damping ratio ~0.84 — glides with a touch of settle instead of the snap the
-   previous stiffer spring gave. */
 export const NAV_INDICATOR_SPRING = {
   type: "spring",
-  stiffness: 320,
+  stiffness: 380,
   damping: 30,
-  mass: 1,
 };

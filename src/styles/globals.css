@@ -189,12 +189,14 @@ textarea {
     padding-block: 5rem;
   }
 }
+
 @media (max-width: 992px) {
   :root {
     --header-offset: 80px;
     --header-height: 64px;
   }
 }
+
 @media (max-width: 768px) {
   section {
     padding-block: 4rem;
@@ -245,6 +247,7 @@ html.is-hero-snapping body {
 /* Snapping rides on `scroll-behavior: smooth`. Without that animation it is an
    abrupt jump, which is what this preference asks us not to do. */
 @media (prefers-reduced-motion: reduce) {
+
   html.is-hero-snapping,
   html.is-hero-snapping body {
     scroll-snap-type: none;
@@ -273,13 +276,11 @@ html.is-hero-snapping body {
    ========================================================================== */
 
 .section-wash {
-  background: linear-gradient(
-    180deg,
-    var(--color-background) 0%,
-    var(--section-wash, var(--color-wash)) 12%,
-    var(--section-wash, var(--color-wash)) 88%,
-    var(--color-background) 100%
-  );
+  background: linear-gradient(180deg,
+      var(--color-background) 0%,
+      var(--section-wash, var(--color-wash)) 12%,
+      var(--section-wash, var(--color-wash)) 88%,
+      var(--color-background) 100%);
 }
 
 /* Opens at full tint instead of fading in, for the section sitting directly
@@ -292,12 +293,10 @@ html.is-hero-snapping body {
    --color-wash, so the join cannot drift the way it did when each side
    carried its own hand-picked hex. */
 .section-wash--out {
-  background: linear-gradient(
-    180deg,
-    var(--section-wash, var(--color-wash)) 0%,
-    var(--section-wash, var(--color-wash)) 22%,
-    var(--color-background) 100%
-  );
+  background: linear-gradient(180deg,
+      var(--section-wash, var(--color-wash)) 0%,
+      var(--section-wash, var(--color-wash)) 22%,
+      var(--color-background) 100%);
 }
 
 /* The hero ground: a soft rise to the section tint through the middle. Shared
@@ -308,13 +307,11 @@ html.is-hero-snapping body {
    next. By default it returns to white, which is right when a white section
    follows — the home hero runs into the tech strip. */
 .hero-wash {
-  background: linear-gradient(
-    180deg,
-    var(--color-background) 0%,
-    #fbfcff 38%,
-    var(--color-wash) 74%,
-    var(--hero-wash-end, var(--color-background)) 100%
-  );
+  background: linear-gradient(180deg,
+      var(--color-background) 0%,
+      #fbfcff 38%,
+      var(--color-wash) 74%,
+      var(--hero-wash-end, var(--color-background)) 100%);
 }
 
 /* Holds the tint all the way to the bottom edge instead, for a hero whose

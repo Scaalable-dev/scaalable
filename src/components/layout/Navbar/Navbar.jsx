@@ -75,14 +75,17 @@ const Navbar = () => {
 
         {/* Desktop navigation */}
 
-        <ul className="navbar__links">
-          <NavLinks variant="desktop" />
-        </ul>
+        <NavLinks variant="desktop" />
 
         {/* Desktop CTA */}
 
         <div className="navbar__actions">
-          <Button as={Link} to="/contact#contact-form" size="sm">
+          <Button
+            as={Link}
+            to="/contact#contact-form"
+            size="sm"
+            className="navbar__cta-pill"
+          >
             Book an Appointment
           </Button>
         </div>

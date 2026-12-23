@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 import navLinks from "./navLinks";
 import { NAV_INDICATOR_SPRING, NAV_ITEM_VARIANTS } from "./navMotion";
@@ -16,6 +16,7 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
 
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
+  const [hoveredId, setHoveredId] = useState(null);
 
   const closeTimerRef = useRef(null);
   const servicesItemRef = useRef(null);
@@ -46,6 +47,7 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    setHoveredId("services");
     setIsMegaMenuOpen(true);
   };
 
@@ -58,11 +60,12 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
     }, 180);
   };
 
-  const handleOtherItemMouseEnter = () => {
+  const handleOtherItemMouseEnter = (id) => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    setHoveredId(id);
     setIsMegaMenuOpen(false);
   };
 
@@ -105,71 +108,161 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
     setIsMegaMenuOpen(false);
   };
 
+  const renderDesktopLinks = () =>
+    navLinks.map(({ id, label, to, end }) => {
+      const isServices = id === "services";
+
+      if (isServices) {
+        return (
+          <m.li
+            key={id}
+            ref={servicesItemRef}
+            className="navbar__item navbar__item--has-megamenu"
+            variants={NAV_ITEM_VARIANTS}
+            onMouseEnter={handleServicesMouseEnter}
+            onMouseLeave={handleServicesMouseLeave}
+            onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
+          >
+            <NavLink
+              ref={servicesTriggerRef}
+              to={to}
+              end={end}
+              onClick={handleServicesLinkClick}
+              onFocus={handleServicesMouseEnter}
+              aria-expanded={isMegaMenuOpen}
+              aria-haspopup="true"
+              aria-controls="services-mega-menu"
+              className={({ isActive }) => {
+                const isPillTarget =
+                  hoveredId !== null
+                    ? hoveredId === id
+                    : isActive || isMegaMenuOpen;
+                return `navbar__link ${isActive ? "is-active" : ""} ${isPillTarget ? "is-pill" : ""
+                  } ${isMegaMenuOpen ? "is-open" : ""}`.trim();
+              }}
+            >
+              {({ isActive }) => {
+                const showPill =
+                  hoveredId !== null
+                    ? hoveredId === id
+                    : isActive || isMegaMenuOpen;
+                return (
+                  <>
+                    {showPill && (
+                      <>
+                        <m.span
+                          layoutId="navbar-active-pill"
+                          className="navbar__active-pill"
+                          transition={
+                            reduceMotion ? { duration: 0 } : NAV_INDICATOR_SPRING
+                          }
+                        />
+                        <m.span
+                          layoutId="navbar-active-underline"
+                          className="navbar__active-underline"
+                          transition={
+                            reduceMotion ? { duration: 0 } : NAV_INDICATOR_SPRING
+                          }
+                        />
+                      </>
+                    )}
+
+                    <span className="navbar__link-label">
+                      {label}
+                      <ChevronDown
+                        className={`navbar__services-chevron ${isMegaMenuOpen ? "is-rotated" : ""
+                          }`.trim()}
+                        size={14}
+                        strokeWidth={2.2}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </>
+                );
+              }}
+            </NavLink>
+
+            <AnimatePresence>
+              {isMegaMenuOpen && (
+                <ServicesMegaMenu
+                  id="services-mega-menu"
+                  onClose={handleMegaMenuClose}
+                />
+              )}
+            </AnimatePresence>
+          </m.li>
+        );
+      }
+
+      return (
+        <m.li
+          key={id}
+          className="navbar__item"
+          variants={NAV_ITEM_VARIANTS}
+          onMouseEnter={() => handleOtherItemMouseEnter(id)}
+        >
+          <NavLink
+            to={to}
+            end={end}
+            onClick={onLinkClick}
+            className={({ isActive }) => {
+              const isPillTarget =
+                hoveredId !== null ? hoveredId === id : isActive;
+              return `navbar__link ${isActive ? "is-active" : ""} ${isPillTarget ? "is-pill" : ""
+                }`.trim();
+            }}
+          >
+            {({ isActive }) => {
+              const showPill = hoveredId !== null ? hoveredId === id : isActive;
+              return (
+                <>
+                  {showPill && (
+                    <>
+                      <m.span
+                        layoutId="navbar-active-pill"
+                        className="navbar__active-pill"
+                        transition={
+                          reduceMotion ? { duration: 0 } : NAV_INDICATOR_SPRING
+                        }
+                      />
+                      <m.span
+                        layoutId="navbar-active-underline"
+                        className="navbar__active-underline"
+                        transition={
+                          reduceMotion ? { duration: 0 } : NAV_INDICATOR_SPRING
+                        }
+                      />
+                    </>
+                  )}
+
+                  <span className="navbar__link-label">{label}</span>
+                </>
+              );
+            }}
+          </NavLink>
+        </m.li>
+      );
+    });
+
+  if (!isMobile) {
+    return (
+      <ul
+        className="navbar__links"
+        onMouseLeave={() => setHoveredId(null)}
+      >
+        {renderDesktopLinks()}
+      </ul>
+    );
+  }
+
   return (
     <>
       {navLinks.map(({ id, label, to, end }) => {
         const isServices = id === "services";
 
-        // Desktop Services Item with Mega Menu
-        if (isServices && !isMobile) {
-          return (
-            <m.li
-              key={id}
-              ref={servicesItemRef}
-              className="navbar__item navbar__item--has-megamenu"
-              variants={NAV_ITEM_VARIANTS}
-              onMouseEnter={handleServicesMouseEnter}
-              onMouseLeave={handleServicesMouseLeave}
-              onKeyDown={handleKeyDown}
-              onBlur={handleBlur}
-            >
-              <NavLink
-                ref={servicesTriggerRef}
-                to={to}
-                end={end}
-                onClick={handleServicesLinkClick}
-                onFocus={handleServicesMouseEnter}
-                aria-expanded={isMegaMenuOpen}
-                aria-haspopup="true"
-                aria-controls="services-mega-menu"
-                className={({ isActive }) =>
-                  `navbar__link ${isActive ? "is-active" : ""} ${
-                    isMegaMenuOpen ? "is-open" : ""
-                  }`.trim()
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <m.span
-                        layoutId="navbar-indicator"
-                        className="navbar__indicator"
-                        transition={
-                          reduceMotion ? { duration: 0 } : NAV_INDICATOR_SPRING
-                        }
-                      />
-                    )}
-
-                    <span className="navbar__link-label">{label}</span>
-
-                  </>
-                )}
-              </NavLink>
-
-              <AnimatePresence>
-                {isMegaMenuOpen && (
-                  <ServicesMegaMenu
-                    id="services-mega-menu"
-                    onClose={handleMegaMenuClose}
-                  />
-                )}
-              </AnimatePresence>
-            </m.li>
-          );
-        }
-
         // Mobile Services Item with Tap-to-Expand Accordion Submenu
-        if (isServices && isMobile) {
+        if (isServices) {
           const isServicesActive = location.pathname.startsWith("/services");
 
           return (
@@ -180,9 +273,8 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
             >
               <button
                 type="button"
-                className={`mobile-services__toggle ${
-                  isServicesActive ? "is-active" : ""
-                }`}
+                className={`mobile-services__toggle ${isServicesActive ? "is-active" : ""
+                  }`}
                 aria-expanded={isMobileServicesOpen}
                 aria-controls="mobile-services-panel"
                 onClick={() => setIsMobileServicesOpen((prev) => !prev)}
@@ -263,13 +355,12 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
           );
         }
 
-        // Standard Navigation Links
+        // Standard Mobile Navigation Links
         return (
           <m.li
             key={id}
             className="navbar__item"
             variants={NAV_ITEM_VARIANTS}
-            onMouseEnter={!isMobile ? handleOtherItemMouseEnter : undefined}
           >
             <NavLink
               to={to}
@@ -279,29 +370,13 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
                 `navbar__link ${isActive ? "is-active" : ""}`.trim()
               }
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && !isMobile && (
-                    <m.span
-                      layoutId="navbar-indicator"
-                      className="navbar__indicator"
-                      transition={
-                        reduceMotion ? { duration: 0 } : NAV_INDICATOR_SPRING
-                      }
-                    />
-                  )}
+              <span className="navbar__link-label">{label}</span>
 
-                  <span className="navbar__link-label">{label}</span>
-
-                  {isMobile && (
-                    <ChevronRight
-                      className="navbar__link-chevron"
-                      size={18}
-                      aria-hidden="true"
-                    />
-                  )}
-                </>
-              )}
+              <ChevronRight
+                className="navbar__link-chevron"
+                size={18}
+                aria-hidden="true"
+              />
             </NavLink>
           </m.li>
         );
