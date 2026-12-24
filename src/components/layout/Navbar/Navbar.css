@@ -92,15 +92,6 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-}
-
-.navbar__services-chevron {
-  transition: transform 0.2s ease;
-}
-
-.navbar__services-chevron.is-rotated {
-  transform: rotate(180deg);
 }
 
 .navbar__link:hover,

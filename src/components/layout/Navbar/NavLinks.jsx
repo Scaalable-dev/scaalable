@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import navLinks from "./navLinks";
 import { NAV_INDICATOR_SPRING, NAV_ITEM_VARIANTS } from "./navMotion";
@@ -168,16 +168,7 @@ const NavLinks = ({ onLinkClick, variant = "desktop" }) => {
                       </>
                     )}
 
-                    <span className="navbar__link-label">
-                      {label}
-                      <ChevronDown
-                        className={`navbar__services-chevron ${isMegaMenuOpen ? "is-rotated" : ""
-                          }`.trim()}
-                        size={14}
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                      />
-                    </span>
+                    <span className="navbar__link-label">{label}</span>
                   </>
                 );
               }}
