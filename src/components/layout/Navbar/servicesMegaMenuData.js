@@ -9,13 +9,12 @@ import {
 } from "lucide-react";
 
 /**
- * Structured service categories and items for the Services Mega Menu.
- * Sourced directly from Scaalable's capabilities dataset in servicesData.js.
+ * Structured service categories and bulleted sub-items for the Services Mega Menu.
  */
 export const servicesMenuColumns = [
   {
-    id: "web-experience",
-    label: "Digital Experiences",
+    id: "digital-experiences",
+    label: "DIGITAL EXPERIENCES",
     categories: [
       {
         id: "web",
@@ -49,7 +48,7 @@ export const servicesMenuColumns = [
   },
   {
     id: "software-ai",
-    label: "Software & AI Solutions",
+    label: "SOFTWARE & AI SOLUTIONS",
     categories: [
       {
         id: "software",
@@ -82,7 +81,7 @@ export const servicesMenuColumns = [
   },
   {
     id: "growth-operations",
-    label: "Growth & Managed IT",
+    label: "GROWTH & MANAGED IT",
     categories: [
       {
         id: "seo",
@@ -126,7 +125,7 @@ export const servicesMenuColumns = [
 ];
 
 export const servicesFeatured = {
-  badge: "End-to-End Solutions",
+  badge: "END-TO-END SOLUTIONS",
   title: "Engineered for Scalable Growth",
   description:
     "We design, build and modernize high-performance web applications, enterprise software and AI systems designed around your business.",

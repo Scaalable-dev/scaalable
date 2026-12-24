@@ -1,251 +1,279 @@
 /* ==========================================================================
    TECH MARQUEE
-   A continuously scrolling strip of technology marks. No background of its own,
-   so it reads as part of the page rather than another banded section.
+   GPU-composited infinite strip with wave float, glow wave & scroll boost.
    ========================================================================== */
 
-.tech-marquee {
-  --tech-duration: 68s;
-
-  /* Room the mask box needs above and below the pills so a lifted, shadowed
-     item is not clipped. Must exceed the hover shadow's reach (offset + blur). */
-  --tech-gutter: 1.4rem;
-
-  position: relative;
-
-  /* Overrides the global section rhythm — 6rem around a single strip reads as
-     a gap, not a section. */
-  padding-block: clamp(0.75rem, 2vh, 1.4rem);
+@keyframes tech-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-/* ==========================================================================
-   RAIL
-   Runs the full width of the screen and carries nothing of its own — no tint,
-   no hairlines, no blur. The tinted band and its top and bottom borders drew a
-   box across the page, so the strip read as a separate widget dropped between
-   the hero and the section below it. With the rail transparent the pills float
-   directly on the page, and the white below the hero runs unbroken.
-   ========================================================================== */
+/* Gentle staggered vertical float (+/-3px) creating a traveling wave */
+@keyframes tech-pill-float {
+  0%,
+  100% {
+    transform: translate3d(0, 3px, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
 
-.tech-marquee__rail {
+/* Sequential ~0.6s brand glow pulse every 8s (0.6s / 8s = 7.5% of cycle) */
+@keyframes tech-pill-glow-wave {
+  0%,
+  7.5%,
+  100% {
+    border-color: #e2e8f0;
+    box-shadow:
+      0 4px 20px -2px rgba(99, 102, 241, 0.1),
+      0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  3.75% {
+    border-color: var(--pill-glow-60);
+    box-shadow:
+      0 0 0 1px var(--pill-glow-45),
+      0 0 18px var(--pill-glow-35);
+  }
+}
+
+@keyframes tech-pill-icon-wave {
+  0%,
+  7.5%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  3.75% {
+    filter: drop-shadow(0 0 7px var(--pill-glow-75));
+  }
+}
+
+.tech-marquee-band {
   position: relative;
-
+  width: 100%;
+  overflow: hidden;
   background: transparent;
 }
 
-/* ==========================================================================
-   VIEWPORT
-   ========================================================================== */
-
-.tech-marquee__viewport {
-  display: flex;
+.tech-marquee-viewport {
   width: 100%;
-
-  padding-block: var(--tech-gutter);
-
-  /* Contains the oversized track without clipping vertically — `hidden` would
-     force the other axis to scroll and cut the hover lift off again. */
-  overflow-x: clip;
-  overflow-y: visible;
-
-  /* Dissolves at both ends instead of stopping at a hard edge. A mask clips to
-     this element's box, which is why the vertical padding above matters. The
-     fade is a fixed width rather than a percentage — across a full-bleed bar a
-     percentage would swallow far more of the strip on a wide screen. */
+  padding-block: 1.75rem;
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 clamp(2rem, 7vw, 7rem),
-    #000 calc(100% - clamp(2rem, 7vw, 7rem)),
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
     transparent 100%
   );
-
   mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 clamp(2rem, 7vw, 7rem),
-    #000 calc(100% - clamp(2rem, 7vw, 7rem)),
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
     transparent 100%
   );
 }
 
-/* ==========================================================================
-   TRACK
-   Two of these sit side by side. Each shifts a full track width, so as the
-   first leaves the second takes its place and the loop never shows a seam.
-   ========================================================================== */
-
-.tech-marquee__track {
-  display: flex;
-  align-items: center;
-
-  flex-shrink: 0;
-
-  gap: clamp(0.5rem, 1.2vw, 0.9rem);
-
-  padding-left: clamp(0.5rem, 1.2vw, 0.9rem);
-
-  animation: tech-marquee-scroll var(--tech-duration) linear infinite;
-
-  will-change: transform;
-}
-
-@keyframes tech-marquee-scroll {
-  to {
-    transform: translateX(-100%);
+@media (min-width: 640px) {
+  .tech-marquee-viewport {
+    padding-block: 2rem;
   }
 }
 
-.tech-marquee__viewport:hover .tech-marquee__track,
-.tech-marquee__viewport:focus-within .tech-marquee__track,
-/* Set from an IntersectionObserver in the component — no reason to keep the
-   compositor moving a strip nobody can see. */
-.tech-marquee[data-offscreen] .tech-marquee__track {
-  animation-play-state: paused;
+.tech-marquee-track {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  animation: tech-marquee-scroll var(--marquee-duration-mobile, 30s) linear
+    infinite;
 }
 
-/* ==========================================================================
-   ITEM
-   ========================================================================== */
+@media (min-width: 768px) {
+  .tech-marquee-track {
+    animation-duration: var(--marquee-duration-desktop, 45s);
+  }
+}
 
-.tech-marquee__item {
+/* Pause travel & wave when the strip is hovered, any pill holds focus, or toggled off */
+.tech-marquee-viewport:hover .tech-marquee-track,
+.tech-marquee-viewport:hover .tech-pill-slot,
+.tech-marquee-viewport:hover .tech-pill,
+.tech-marquee-viewport:hover .tech-pill-icon,
+.tech-marquee-viewport:focus-within .tech-marquee-track,
+.tech-marquee-viewport:focus-within .tech-pill-slot,
+.tech-marquee-viewport:focus-within .tech-pill,
+.tech-marquee-viewport:focus-within .tech-pill-icon,
+.tech-marquee-band[data-paused="true"] .tech-marquee-track,
+.tech-marquee-band[data-paused="true"] .tech-pill-slot,
+.tech-marquee-band[data-paused="true"] .tech-pill,
+.tech-marquee-band[data-paused="true"] .tech-pill-icon {
+  animation-play-state: paused !important;
+}
+
+.tech-pill-slot {
+  flex-shrink: 0;
+  outline: none;
+  transition: opacity 200ms ease-out;
+  animation: tech-pill-float var(--pill-float-duration, 3.2s) ease-in-out
+    infinite;
+  animation-delay: calc(var(--i) * var(--pill-float-stagger, 0.18s));
+}
+
+.tech-pill {
   display: inline-flex;
   align-items: center;
-
-  flex-shrink: 0;
-
-  gap: 0.55rem;
-
-  padding: 0.55rem 1.05rem;
-
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-full);
-
-  background: var(--color-surface);
-
-  /* Shadow reach (offset + blur) stays inside --tech-gutter, so the mask never
-     slices it. */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(15, 23, 42, 0.03),
-    0 4px 12px rgba(15, 23, 42, 0.05);
-
-  white-space: nowrap;
-
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
   cursor: default;
-
+  user-select: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  box-shadow:
+    0 4px 20px -2px rgba(99, 102, 241, 0.1),
+    0 1px 3px rgba(15, 23, 42, 0.04);
   transition:
-    transform var(--transition-normal),
-    border-color var(--transition-normal),
-    box-shadow var(--transition-normal),
-    background var(--transition-normal);
+    transform 200ms ease-out,
+    border-color 200ms ease-out,
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+  animation: tech-pill-glow-wave var(--pill-glow-cycle, 8s) ease-in-out
+    infinite;
+  animation-delay: calc(var(--i) * var(--pill-glow-stagger, 0.25s));
 }
 
-.tech-marquee__item:hover {
+.tech-pill-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  transition:
+    transform 200ms ease-out,
+    filter 200ms ease-out;
+  animation: tech-pill-icon-wave var(--pill-glow-cycle, 8s) ease-in-out
+    infinite;
+  animation-delay: calc(var(--i) * var(--pill-glow-stagger, 0.25s));
+}
+
+/* Hover or keyboard focus glow: mobile lifts -3px with no scale; desktop adds scale(1.06) */
+.tech-pill-slot:hover .tech-pill,
+.tech-pill-slot:focus-visible .tech-pill {
+  animation: none;
   transform: translateY(-3px);
+  border-color: var(--pill-glow-color);
+  background-color: var(--pill-bg-10);
+  box-shadow: var(--pill-hover-shadow);
+}
 
-  border-color: rgba(var(--tech-accent-rgb), 0.45);
+@media (min-width: 768px) {
+  .tech-pill-slot:hover .tech-pill,
+  .tech-pill-slot:focus-visible .tech-pill {
+    transform: translateY(-3px) scale(1.06);
+  }
+}
 
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.95),
-    rgba(var(--tech-accent-rgb), 0.09)
-  );
+.tech-pill-slot:hover .tech-pill-icon,
+.tech-pill-slot:focus-visible .tech-pill-icon {
+  animation: none;
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 8px var(--pill-glow-75));
+}
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 4px rgba(15, 23, 42, 0.04),
-    0 6px 14px rgba(var(--tech-accent-rgb), 0.28);
+/* Dim all non-hovered pills to 60% opacity while one pill is hovered or focused */
+.tech-marquee-viewport:has(.tech-pill-slot:hover)
+  .tech-pill-slot:not(:hover),
+.tech-marquee-viewport:has(.tech-pill-slot:focus-visible)
+  .tech-pill-slot:not(:focus-visible) {
+  opacity: 0.6;
 }
 
 /* ==========================================================================
-   ICON + NAME
+   PAUSE / PLAY TOGGLE BUTTON
    ========================================================================== */
 
-.tech-marquee__icon {
+.tech-marquee-toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+
   display: flex;
   align-items: center;
-
-  /* react-icons size themselves in em and paint with currentColor. */
-  font-size: 1.15rem;
-
-  color: var(--color-text-disabled);
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.95);
+  color: #334155;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
 
   transition:
-    color var(--transition-normal),
-    transform var(--transition-normal);
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
-.tech-marquee__item:hover .tech-marquee__icon {
-  color: var(--tech-accent);
-
-  transform: scale(1.1);
-}
-
-.tech-marquee__name {
-  font-size: 0.85rem;
-  font-weight: var(--font-weight-semibold);
-
-  letter-spacing: -0.01em;
-
-  color: var(--color-text-secondary);
-
-  transition: color var(--transition-normal);
-}
-
-.tech-marquee__item:hover .tech-marquee__name {
-  color: var(--color-text-primary);
-}
-
-/* ==========================================================================
-   RESPONSIVE
-   ========================================================================== */
-
-@media (max-width: 768px) {
-  .tech-marquee {
-    --tech-duration: 52s;
-  }
-
-  .tech-marquee__item {
-    padding: 0.45rem 0.85rem;
-  }
-
-  .tech-marquee__icon {
-    font-size: 1.02rem;
-  }
-
-  .tech-marquee__name {
-    font-size: 0.78rem;
+@media (min-width: 640px) {
+  .tech-marquee-toggle {
+    right: 1.25rem;
   }
 }
 
-/* ==========================================================================
-   REDUCED MOTION
-   Motion off, but the list must stay reachable — so the strip becomes a plain
-   horizontally scrollable row and the duplicate track is dropped.
-   ========================================================================== */
+.tech-marquee-toggle:hover {
+  border-color: var(--color-brand-accent);
+  color: var(--color-brand-primary);
+}
 
+.tech-marquee-toggle:focus-visible {
+  outline: 2px solid var(--color-brand-accent);
+  outline-offset: 2px;
+}
+
+.tech-marquee-toggle__icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: currentColor;
+}
+
+.tech-marquee-toggle__icon--play {
+  transform: translateX(0.5px);
+}
+
+/* Reduced motion: keep single-line marquee auto-scrolling calmly at ~90s,
+   disable floating bob, glow wave, and hover scale, keep hover brand glow */
 @media (prefers-reduced-motion: reduce) {
-  .tech-marquee__track {
-    animation: none;
+  .tech-marquee-track {
+    animation-duration: var(--marquee-duration-reduced, 90s) !important;
   }
 
-  .tech-marquee__track[aria-hidden="true"] {
-    display: none;
+  .tech-pill-slot,
+  .tech-pill,
+  .tech-pill-icon {
+    animation: none !important;
   }
 
-  .tech-marquee__viewport {
-    overflow-x: auto;
-
-    -webkit-mask-image: none;
-    mask-image: none;
+  .tech-pill-slot:hover .tech-pill,
+  .tech-pill-slot:focus-visible .tech-pill {
+    transform: none;
   }
 
-  .tech-marquee__item {
-    transition: none;
-  }
-
-  .tech-marquee__item:hover {
+  .tech-pill-slot:hover .tech-pill-icon,
+  .tech-pill-slot:focus-visible .tech-pill-icon {
     transform: none;
   }
 }

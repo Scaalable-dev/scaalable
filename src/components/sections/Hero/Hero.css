@@ -21,7 +21,8 @@
   min-height: calc(100vh - var(--navbar-height));
   min-height: calc(100svh - var(--navbar-height));
 
-  padding-block: var(--hero-pad-y);
+  padding-top: 2.5rem;
+  padding-bottom: 3.5rem;
 
   /* `clip`, not `hidden`. Both contain the aurora and the canvas overscan, but
      `hidden` makes this element a scroll container, which re-parents the snap
@@ -53,11 +54,9 @@
 
   height: clamp(90px, 14vh, 180px);
 
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0) 0%,
-    var(--color-background) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0) 0%,
+      var(--color-background) 100%);
 
   pointer-events: none;
 
@@ -145,13 +144,11 @@
 /* Oversized background + slow slide gives the gradient a slow travelling
    sheen rather than a static fill. */
 .hero__title-accent {
-  background: linear-gradient(
-    100deg,
-    #0082f9 0%,
-    #8939fa 34%,
-    #b93ffb 58%,
-    #0082f9 100%
-  );
+  background: linear-gradient(100deg,
+      #0082f9 0%,
+      #8939fa 34%,
+      #b93ffb 58%,
+      #0082f9 100%);
 
   background-size: 220% 100%;
 
@@ -248,18 +245,13 @@
 
 @media (min-width: 1100px) {
   .hero {
-    /* Fixed rather than min: with dual-axis type the content always fits, and a
-       hard height guarantees the section never spills past the fold. The
-       min-height floor is the escape hatch for extreme letterbox windows, where
-       shrinking further would cost legibility. */
-    height: calc(100svh - var(--navbar-height));
-    min-height: 560px;
+    min-height: max(580px, calc(100svh - 64px));
 
     /* Stretch, so the container can hand a full-height box to the visual. */
     align-items: stretch;
   }
 
-  .hero > .container {
+  .hero>.container {
     display: flex;
     align-items: center;
   }
@@ -282,16 +274,9 @@
     row-gap: 0;
   }
 
-  /* Runs the full height of the section, cancelling the hero's vertical padding,
-     so the stream enters from above and meets the header instead of starting at
-     an arbitrary line partway down. */
   .hero__col--visual {
     align-self: stretch;
-
-    /* Both edges. The status line that used to need clearance underneath is now
-       screen-reader only, so the stage can run the full height of the section —
-       stream meeting the header at the top, box settling near the fold. */
-    margin-block: calc(var(--hero-pad-y) * -1);
+    margin-block: 0;
   }
 
   .hero__col--visual .awv {
@@ -358,6 +343,13 @@
    stream channel rather than help.
    ========================================================================== */
 
+@media (min-width: 768px) {
+  .hero {
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+  }
+}
+
 @media (max-width: 1099px) {
   .hero {
     min-height: calc(100vh - var(--navbar-height));
@@ -390,8 +382,8 @@
     scroll-snap-align: start;
   }
 
-  .hero__col--copy > *,
-  .hero__col--visual > * {
+  .hero__col--copy>*,
+  .hero__col--visual>* {
     width: 100%;
   }
 
@@ -400,7 +392,7 @@
   }
 
   .hero__col--visual {
-    padding-bottom: clamp(0.75rem, 2.5vh, 1.75rem);
+    padding-bottom: 3.5rem;
   }
 
   /* The visual fills its panel, so the stream gets a real run before the first
@@ -457,7 +449,7 @@
     flex-direction: row;
   }
 
-  .hero__actions > * {
+  .hero__actions>* {
     flex: 1 1 0;
 
     min-width: 0;
