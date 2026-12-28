@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { Menu } from "lucide-react";
+import { LogIn, Menu } from "lucide-react";
 
 import Container from "../../ui/Container";
 import Button from "../../ui/Button";
@@ -80,6 +80,16 @@ const Navbar = () => {
         {/* Desktop CTA */}
 
         <div className="navbar__actions">
+          <Button
+            href="#"
+            variant="outline"
+            size="sm"
+            startIcon={<LogIn size={15} strokeWidth={2.1} aria-hidden="true" />}
+            className="navbar__login-pill"
+          >
+            Client Login
+          </Button>
+
           <Button
             as={Link}
             to="/contact#contact-form"
