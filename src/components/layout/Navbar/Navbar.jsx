@@ -81,7 +81,7 @@ const Navbar = () => {
 
         <div className="navbar__actions">
           <Button
-            href="#"
+            href="https://portal.scaalable.com/login"
             variant="outline"
             size="sm"
             startIcon={<LogIn size={15} strokeWidth={2.1} aria-hidden="true" />}

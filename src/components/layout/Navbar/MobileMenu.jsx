@@ -68,7 +68,7 @@ const MobileMenu = ({ onClose }) => {
 
         <div className="mobile-menu__footer">
           <Button
-            href="#"
+            href="https://portal.scaalable.com/login"
             variant="outline"
             startIcon={<LogIn size={16} strokeWidth={2.1} aria-hidden="true" />}
             onClick={onClose}
