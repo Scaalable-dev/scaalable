@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { m, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { LogIn, X } from "lucide-react";
 
 import Button from "../../ui/Button";
 import NavLinks from "./NavLinks.jsx";
@@ -67,6 +67,17 @@ const MobileMenu = ({ onClose }) => {
         </m.ul>
 
         <div className="mobile-menu__footer">
+          <Button
+            href="https://portal.scaalable.com/login"
+            variant="outline"
+            startIcon={<LogIn size={16} strokeWidth={2.1} aria-hidden="true" />}
+            onClick={onClose}
+            fullWidth
+            className="navbar__login-pill"
+          >
+            Client Login
+          </Button>
+
           <Button
             as={Link}
             to="/contact#contact-form"
