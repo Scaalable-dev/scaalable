@@ -1,0 +1,114 @@
+/* ==========================================================================
+   ADMIN JOB CREATE / EDIT FORM
+   ========================================================================== */
+
+.admin-job-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-job-form__section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  box-shadow: var(--shadow-xs);
+}
+
+.admin-job-form__section-title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-family-heading);
+  font-size: 1.05rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.admin-job-form__hint {
+  margin: -0.65rem 0 1.15rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.admin-job-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.admin-job-form__full {
+  grid-column: 1 / -1;
+}
+
+.admin-job-form__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.admin-job-form__skills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.admin-job-form__skills-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.admin-job-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.admin-job-form__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-soft);
+  border: 1px solid rgba(0, 130, 249, 0.22);
+  color: var(--color-brand-700);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-job-form__chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-job-form__chip button:hover {
+  color: var(--color-error);
+}
+
+.admin-job-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .admin-job-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-job-form__skills-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

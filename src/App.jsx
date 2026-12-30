@@ -8,7 +8,7 @@ import ScrollToTop from "./components/ScrollToTop";
    index.html sends the initial page_view; after that a single-page app
    changes routes without any signal GA can see, so every navigation after
    the first is sent here. The first render is skipped precisely so that
-   initial view is never counted twice. */
+   initial view is never counted twice. Admin routes are excluded. */
 const TrackPageViews = () => {
   const { pathname, search } = useLocation();
   const isFirstRender = useRef(true);
@@ -16,6 +16,10 @@ const TrackPageViews = () => {
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
+      return undefined;
+    }
+
+    if (pathname.startsWith("/admin")) {
       return undefined;
     }
 
@@ -63,6 +67,7 @@ const ArticlePage = lazy(() =>
     default: module.ArticlePage,
   }))
 );
+const AdminRoutes = lazy(() => import("./pages/AdminPage/AdminRoutes"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function App() {
@@ -78,6 +83,10 @@ function App() {
           The spacer holds the ground until the chunk lands. */}
       <Suspense fallback={<div style={{ minHeight: "100svh" }} aria-hidden="true" />}>
         <Routes>
+          {/* Isolated Admin Portal — sits outside MainLayout so public pages,
+              navigation, header, and footer are completely unaffected. */}
+          <Route path="/admin/*" element={<AdminRoutes />} />
+
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />

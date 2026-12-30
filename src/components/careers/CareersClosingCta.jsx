@@ -18,7 +18,7 @@ const CareersClosingCta = () => {
         <Reveal amount={0.3}>
           <div className="careers-closing-cta__card">
             <div className="careers-closing-cta__glow" aria-hidden="true" />
-            
+
             <div className="careers-closing-cta__content">
               <span className="careers-closing-cta__badge">
                 <Sparkles size={14} aria-hidden="true" />
@@ -30,7 +30,7 @@ const CareersClosingCta = () => {
               </h2>
 
               <p className="careers-closing-cta__description">
-                Explore our eight remote openings across engineering, marketing, creative, and recruitment. Build practical skills with our team today.
+                Explore our open remote positions across engineering, marketing, creative, and recruitment. Build practical skills with our team today.
               </p>
 
               <div className="careers-closing-cta__action">

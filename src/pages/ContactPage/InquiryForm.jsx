@@ -1,15 +1,16 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
 import { ArrowRight, Check, Lock, ShieldCheck } from "lucide-react";
 
 import "./InquiryForm.css";
 
-import Toast from "../../components/ui/Toast";
 import Container from "../../components/ui/Container";
 import Input from "../../components/ui/Input";
 import Select from "../../components/ui/Select";
 import Textarea from "../../components/ui/Textarea";
 import SectionHeading from "../../components/ui/SectionHeading";
+import { submitPublicQuery } from "../../services/queriesService";
+import { notifyError, notifySuccess } from "../../utils/notify";
+import { isValidEmail } from "../../utils/validation";
 
 import { inquiryForm } from "./contactData";
 
@@ -32,57 +33,88 @@ const InquiryForm = () => {
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    const name = String(formData.get("Full Name") || "").trim();
+    const email = String(formData.get("Business Email") || "").trim();
+    const service = String(formData.get("Service Required") || "").trim();
+    const description = String(
+      formData.get("Project Description") || "",
+    ).trim();
+
+    if (name.length < 2) {
+      notifyError("Full Name Required", "Please enter your full name.");
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      notifyError(
+        "Valid Email Required",
+        "Please enter a valid business email.",
+      );
+      return;
+    }
+
+    if (!service) {
+      notifyError(
+        "Service Required",
+        "Please select a service for your inquiry.",
+      );
+      return;
+    }
+
+    if (description.length < 10) {
+      notifyError(
+        "More Details Needed",
+        "Please enter a project description of at least 10 characters.",
+      );
+      return;
+    }
+
+    const optionalLines = [
+      ["Company", formData.get("Company Name")],
+      ["Phone", formData.get("Phone Number")],
+      ["Country", formData.get("Country")],
+      ["Industry", formData.get("Industry")],
+      [
+        "Estimated Budget",
+        formData.get("Estimated Project Budget")
+          ? `${formData.get("Estimated Project Budget")} (${formData.get("Budget Currency") || currency.id})`
+          : "",
+      ],
+      ["Preferred Meeting Date", formData.get("Preferred Meeting Date")],
+      ["Project Timeline", formData.get("Project Timeline")],
+      ["Preferred Contact Method", formData.get("Preferred Contact Method")],
+    ]
+      .map(([label, val]) => [label, String(val || "").trim()])
+      .filter(([, val]) => val !== "")
+      .map(([label, val]) => `${label}: ${val}`);
+
+    const composedMessage =
+      optionalLines.length > 0
+        ? `${description}\n\n---\n${optionalLines.join("\n")}`
+        : description;
+
     setIsSubmitting(true);
 
     try {
-      const formId = import.meta.env.VITE_FORMSPREE_FORM_ID;
-      if (!formId) {
-        throw new Error("Form ID is not configured. Please set VITE_FORMSPREE_FORM_ID in your .env file.");
-      }
-
-      const response = await fetch(
-        `https://formspree.io/f/${formId}`,
-        {
-          method: "POST",
-          body: formData,
-          headers: { Accept: "application/json" },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to submit inquiry.");
-      }
+      await submitPublicQuery({
+        name,
+        email,
+        subject: service,
+        message: composedMessage,
+      });
 
       form.reset();
 
-      toast.custom(
-        (t) => (
-          <Toast
-            t={t}
-            title="Inquiry Sent Successfully"
-            message="Our team will review it and reply within 2 business hours."
-            duration={4000}
-          />
-        ),
-        { duration: 4000 },
+      notifySuccess(
+        "Inquiry Sent Successfully",
+        "Our team will review it and reply within 2 business hours.",
       );
     } catch (error) {
-      /* Custom rather than toast.error: the global Toaster strips background,
-         padding and shadow, so the built-in toast renders unstyled. */
-      toast.custom(
-        (t) => (
-          <Toast
-            t={t}
-            variant="error"
-            title="Inquiry Not Sent"
-            message="Something went wrong. Please try again, or email us directly."
-            duration={5000}
-          />
-        ),
-        { duration: 5000 },
+      notifyError(
+        "Inquiry Not Sent",
+        error?.message ||
+          "Something went wrong. Please try again, or email us directly.",
       );
-
-      console.error(error);
     } finally {
       setIsSubmitting(false);
     }
