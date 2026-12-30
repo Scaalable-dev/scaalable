@@ -1,23 +1,29 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
 # Answer-engine crawlers, named explicitly. They are already covered by the
 # wildcard above; the separate blocks are here so that narrowing the wildcard
 # later cannot silently drop them.
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
 
 # Absolute, and on the canonical www host — a sitemap URL is required to be
 # absolute, and one pointing at the apex sends every crawler through a

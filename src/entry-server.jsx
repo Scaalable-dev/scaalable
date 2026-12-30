@@ -47,11 +47,15 @@ import { absoluteUrl } from "./lib/site";
 import { webPage, breadcrumbs } from "./lib/structuredData";
 
 import { blogArticles, blogSeo } from "./pages/BlogPage/blogArticles";
-import { JOBS, careersSeo, jobDetailSeo } from "./data/jobs";
+import { careersSeo } from "./data/jobs";
 
 /* Each route, and the file it is written to. `out` is relative to dist/ and
    directory-style for the real pages, because a static host serves a matching
    file before it falls back to the single-page rewrite.
+
+   Dynamic `/careers/:slug` routes are backed by the live MySQL API and resolve
+   at runtime via Vercel's SPA rewrite, while `/admin/*` routes are intentionally
+   excluded from prerendering and search indexing.
 
    The 404 is prerendered too, to a flat 404.html rather than a directory: the
    route matches nothing in particular, so there is no path to place it at —
@@ -110,11 +114,6 @@ export const routes = [
     out: "careers/index.html",
     seo: careersSeo,
   },
-  ...JOBS.map((job) => ({
-    path: `/careers/${job.slug}`,
-    out: `careers/${job.slug}/index.html`,
-    seo: () => jobDetailSeo(job),
-  })),
 
   { path: "/404", out: "404.html", seo: notFoundSeo },
 ];
@@ -137,11 +136,11 @@ const app = (path) => (
   </StrictMode>
 );
 
-/* renderToPipeableStream rather than renderToString: three of the four routes
-   are React.lazy chunks behind a Suspense boundary, and renderToString does
-   not wait for them — it would emit the loading spacer and nothing else.
-   onAllReady fires once every boundary has resolved, which is exactly the
-   complete-document guarantee a prerender needs. */
+/* renderToPipeableStream rather than renderToString: routes are React.lazy
+   chunks behind a Suspense boundary, and renderToString does not wait for
+   them — it would emit the loading spacer and nothing else. onAllReady fires
+   once every boundary has resolved, which is exactly the complete-document
+   guarantee a prerender needs. */
 export const render = (path) =>
   new Promise((resolve, reject) => {
     let html = "";

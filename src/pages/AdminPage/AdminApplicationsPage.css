@@ -1,0 +1,49 @@
+/* ==========================================================================
+   ADMIN APPLICATIONS LIST PAGE
+   ========================================================================== */
+
+.admin-applications__toolbar {
+  gap: 0.65rem;
+}
+
+.admin-applications__date-input {
+  min-width: 155px;
+}
+
+.admin-applications__id {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.admin-applications__contact {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.admin-applications__view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 130, 249, 0.28);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-700);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.admin-applications__view-btn:hover {
+  background: rgba(0, 130, 249, 0.16);
+  border-color: var(--color-brand-primary);
+}

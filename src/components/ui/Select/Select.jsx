@@ -7,8 +7,15 @@ const Select = ({
   options = [],
   placeholder = "Select an option",
   className = "",
+  value,
+  defaultValue,
   ...props
 }) => {
+  const isControlled = value !== undefined;
+  const selectValueProps = isControlled
+    ? { value }
+    : { defaultValue: defaultValue ?? "" };
+
   return (
     <div className={`select-group ${className}`.trim()}>
       {label && (
@@ -21,18 +28,31 @@ const Select = ({
         <select
           id={id}
           className={`select ${error ? "select--error" : ""}`}
-          defaultValue=""
+          {...selectValueProps}
           {...props}
         >
-          <option value="" disabled>
-            {placeholder}
-          </option>
-
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
+          {placeholder !== null && (
+            <option value="" disabled>
+              {placeholder}
             </option>
-          ))}
+          )}
+
+          {options.map((option) => {
+            const optValue =
+              typeof option === "object" && option !== null
+                ? option.value
+                : option;
+            const optLabel =
+              typeof option === "object" && option !== null
+                ? option.label
+                : option;
+
+            return (
+              <option key={String(optValue)} value={optValue}>
+                {optLabel}
+              </option>
+            );
+          })}
         </select>
       </div>
 

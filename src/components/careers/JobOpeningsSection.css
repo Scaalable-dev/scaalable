@@ -17,7 +17,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--color-border);
 }
@@ -88,7 +88,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 280px;
+  min-width: 260px;
   max-width: 360px;
   flex-grow: 1;
 }
@@ -102,7 +102,7 @@
 
 .job-openings__search-input {
   width: 100%;
-  padding: 0.5rem 2rem 0.5rem 2.4rem;
+  padding: 0.55rem 2rem 0.55rem 2.4rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
@@ -131,6 +131,78 @@
 
 .job-openings__search-clear:hover {
   color: var(--color-text-primary);
+}
+
+/* Department / Employment Type / Location Filters Bar */
+
+.job-openings__filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.job-openings__filters-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.job-openings__filter-selects {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.job-openings__filter-select {
+  width: auto;
+  min-width: 175px;
+  padding: 0.52rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.job-openings__filter-select:focus {
+  outline: none;
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px rgba(0, 130, 249, 0.12);
+}
+
+.job-openings__filter-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.job-openings__reset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-slate-50);
+  color: var(--color-brand-600);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.job-openings__reset-link:hover {
+  background: var(--color-surface-hover);
+  border-color: rgba(0, 130, 249, 0.35);
 }
 
 /* Status row */
@@ -172,7 +244,139 @@
   gap: 1.5rem;
 }
 
-/* Empty state */
+/* Pagination */
+
+.job-openings__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.job-openings__page-numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.job-openings__page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.job-openings__page-btn:hover {
+  border-color: rgba(0, 130, 249, 0.4);
+  color: var(--color-brand-primary);
+  background: var(--color-surface-hover);
+}
+
+.job-openings__page-btn--active {
+  background: var(--gradient-brand);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.job-openings__page-btn--active:hover {
+  background: var(--gradient-brand);
+  color: #ffffff;
+}
+
+/* Skeleton Loader */
+
+@keyframes jobSkeletonPulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.job-openings__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  animation: jobSkeletonPulse 1.5s ease-in-out infinite;
+}
+
+.job-openings__skeleton-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.job-openings__skeleton-line {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-secondary);
+}
+
+.job-openings__skeleton-line--sm {
+  width: 38%;
+}
+
+.job-openings__skeleton-line--md {
+  width: 72%;
+}
+
+.job-openings__skeleton-line--title {
+  width: 82%;
+  height: 20px;
+}
+
+.job-openings__skeleton-pill {
+  display: inline-block;
+  width: 68px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-secondary);
+}
+
+.job-openings__skeleton-tags {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.job-openings__skeleton-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.job-openings__skeleton-btn {
+  display: block;
+  height: 38px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-secondary);
+}
+
+/* Empty & Error states */
 
 .job-openings__empty {
   display: flex;
@@ -187,6 +391,11 @@
   margin-top: 1rem;
 }
 
+.job-openings__empty--error {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.03);
+}
+
 .job-openings__empty-icon {
   display: flex;
   align-items: center;
@@ -197,6 +406,11 @@
   background: rgba(0, 130, 249, 0.08);
   color: var(--color-brand-primary);
   margin-bottom: 1.25rem;
+}
+
+.job-openings__empty-icon--error {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error);
 }
 
 .job-openings__empty-title {
@@ -210,7 +424,7 @@
 .job-openings__empty-text {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  max-width: 420px;
+  max-width: 440px;
   margin: 0 0 1.5rem 0;
 }
 
@@ -231,6 +445,16 @@
 
   .job-openings__search-wrapper {
     max-width: 100%;
+  }
+
+  .job-openings__filter-selects {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .job-openings__filter-select {
+    width: 100%;
   }
 
   .job-openings__grid {

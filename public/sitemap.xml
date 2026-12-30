@@ -56,33 +56,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <!-- Careers -->
+
+  <!-- Careers (individual job slugs are dynamically served from the backend API) -->
   <url>
     <loc>https://www.scaalable.com/careers</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/social-media-marketing-intern</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/seo-intern</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/geo-aeo-marketing-intern</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/campus-co-ordinator</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/ai-engineer-intern</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/it-consultant-intern</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/graphic-designer-intern</loc>
-  </url>
-  <url>
-    <loc>https://www.scaalable.com/careers/hr-recruitment-intern</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 
   <!-- Blog -->
