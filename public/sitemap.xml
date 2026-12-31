@@ -44,8 +44,45 @@
   </url>
 
   <url>
+    <loc>https://www.scaalable.com/industries</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Projects -->
+  <url>
+    <loc>https://www.scaalable.com/projects</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/projects/finops-analytics-dashboard</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/projects/modern-d2c-storefront</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/projects/ai-support-triage-agent</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/projects/b2b-saas-onboarding-suite</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/projects/seo-growth-web-platform</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/projects/secure-client-document-portal</loc>
+  </url>
+
+  <url>
     <loc>https://www.scaalable.com/about</loc>
     <lastmod>2026-09-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://www.scaalable.com/testimonials</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -64,23 +101,23 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Blog -->
+  <!-- Insights (canonical route; /blog redirects here) -->
   <url>
-    <loc>https://www.scaalable.com/blog</loc>
+    <loc>https://www.scaalable.com/insights</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/about-scaalable</loc>
+    <loc>https://www.scaalable.com/insights/about-scaalable</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/website-design-development</loc>
+    <loc>https://www.scaalable.com/insights/website-design-development</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/ui-ux-engineering</loc>
+    <loc>https://www.scaalable.com/insights/ui-ux-engineering</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/search-engine-optimization</loc>
+    <loc>https://www.scaalable.com/insights/search-engine-optimization</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/ai-automation-solutions</loc>
+    <loc>https://www.scaalable.com/insights/ai-automation-solutions</loc>
   </url>
 </urlset>

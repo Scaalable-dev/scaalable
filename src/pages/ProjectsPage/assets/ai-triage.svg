@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#081229"/>
+      <stop offset="55%" stop-color="#112456"/>
+      <stop offset="100%" stop-color="#2b165e"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="50%" stop-color="#0082f9"/>
+      <stop offset="100%" stop-color="#b93ffb"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="320" cy="200" r="150" fill="#06b6d4" fill-opacity="0.18"/>
+  <circle cx="480" cy="110" r="110" fill="#8939fa" fill-opacity="0.22"/>
+  <!-- Routing lines -->
+  <path d="M168 130 C235 130 235 200 280 200" stroke="#06b6d4" stroke-width="2.5" stroke-opacity="0.75"/>
+  <path d="M168 200 L280 200" stroke="#0082f9" stroke-width="2.5" stroke-opacity="0.85"/>
+  <path d="M168 270 C235 270 235 200 280 200" stroke="#b93ffb" stroke-width="2.5" stroke-opacity="0.75"/>
+  <path d="M360 200 C405 200 405 130 468 130" stroke="#06b6d4" stroke-width="2.5" stroke-opacity="0.8"/>
+  <path d="M360 200 L468 200" stroke="#0082f9" stroke-width="2.5" stroke-opacity="0.85"/>
+  <path d="M360 200 C405 200 405 270 468 270" stroke="#b93ffb" stroke-width="2.5" stroke-opacity="0.8"/>
+  <!-- Left Input Tickets -->
+  <rect x="46" y="102" width="122" height="54" rx="12" fill="#ffffff" fill-opacity="0.95"/>
+  <rect x="60" y="116" width="54" height="8" rx="4" fill="#0082f9"/>
+  <rect x="60" y="132" width="90" height="7" rx="3.5" fill="#94a3b8"/>
+  <rect x="46" y="173" width="122" height="54" rx="12" fill="#ffffff" fill-opacity="0.95"/>
+  <rect x="60" y="187" width="66" height="8" rx="4" fill="#8939fa"/>
+  <rect x="60" y="203" width="84" height="7" rx="3.5" fill="#94a3b8"/>
+  <rect x="46" y="244" width="122" height="54" rx="12" fill="#ffffff" fill-opacity="0.95"/>
+  <rect x="60" y="258" width="48" height="8" rx="4" fill="#06b6d4"/>
+  <rect x="60" y="274" width="94" height="7" rx="3.5" fill="#94a3b8"/>
+  <!-- Center AI Core -->
+  <circle cx="320" cy="200" r="56" fill="url(#brand)" fill-opacity="0.22"/>
+  <circle cx="320" cy="200" r="42" fill="url(#brand)"/>
+  <circle cx="320" cy="200" r="48" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="320" y="207" fill="#ffffff" font-family="Poppins, sans-serif" font-size="22" font-weight="800" text-anchor="middle">AI</text>
+  <!-- Right Output Cards -->
+  <rect x="468" y="102" width="126" height="54" rx="12" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="484" y="126" fill="#06b6d4" font-family="Poppins, sans-serif" font-size="14" font-weight="700">62%</text>
+  <text x="484" y="143" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="10">Auto-triaged</text>
+  <rect x="468" y="173" width="126" height="54" rx="12" fill="#1e293b" stroke="#0082f9" stroke-width="1.5"/>
+  <text x="484" y="197" fill="#60a5fa" font-family="Poppins, sans-serif" font-size="14" font-weight="700">4.2x</text>
+  <text x="484" y="214" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="10">Faster response</text>
+  <rect x="468" y="244" width="126" height="54" rx="12" fill="#1e293b" stroke="#b93ffb" stroke-width="1.5"/>
+  <text x="484" y="268" fill="#d8b4fe" font-family="Poppins, sans-serif" font-size="14" font-weight="700">18 hrs</text>
+  <text x="484" y="285" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="10">Saved weekly</text>
+</svg>

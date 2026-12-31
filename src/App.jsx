@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import Home from "./pages/HomePage";
 import MainLayout from "./MainLayout/MainLayout";
 import ScrollToTop from "./components/ScrollToTop";
@@ -55,6 +55,14 @@ const AiAutomationPage = lazy(() => import("./pages/AiAutomationPage"));
 const ItSupportPage = lazy(() => import("./pages/ItSupportPage"));
 const SoftwareEngineering = lazy(() => import("./pages/SoftwareEngineeringPage"));
 const DigitalGrowth = lazy(() => import("./pages/DigitalGrowthPage"));
+const TestimonialsPage = lazy(() => import("./pages/TestimonialsPage"));
+const IndustriesPage = lazy(() => import("./pages/IndustriesPage"));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const ProjectDetailPage = lazy(() =>
+  import("./pages/ProjectsPage").then((module) => ({
+    default: module.ProjectDetailPage,
+  }))
+);
 const Careers = lazy(() => import("./pages/CareersPage"));
 const JobDetailPage = lazy(() =>
   import("./pages/CareersPage").then((module) => ({
@@ -67,6 +75,13 @@ const ArticlePage = lazy(() =>
     default: module.ArticlePage,
   }))
 );
+
+/* Redirects legacy /blog/:slug URLs to their canonical /insights/:slug route
+   so existing links and bookmarks keep working. */
+const LegacyBlogArticleRedirect = () => {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `/insights/${slug}` : "/insights"} replace />;
+};
 const AdminRoutes = lazy(() => import("./pages/AdminPage/AdminRoutes"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -99,10 +114,16 @@ function App() {
             <Route path="/it-support-managed-services" element={<ItSupportPage />} />
             <Route path="/software-engineering" element={<SoftwareEngineering />} />
             <Route path="/digital-growth" element={<DigitalGrowth />} />
+            <Route path="/testimonials" element={<TestimonialsPage />} />
+            <Route path="/industries" element={<IndustriesPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/careers/:slug" element={<JobDetailPage />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:slug" element={<ArticlePage />} />
+            <Route path="/insights" element={<Blog />} />
+            <Route path="/insights/:slug" element={<ArticlePage />} />
+            <Route path="/blog" element={<Navigate to="/insights" replace />} />
+            <Route path="/blog/:slug" element={<LegacyBlogArticleRedirect />} />
 
             {/* Inside MainLayout on purpose: a dead link should still land
                 on a page with the site's own header and footer, so the way
