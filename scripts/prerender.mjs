@@ -44,14 +44,21 @@ const ROUTE_MODULES = {
   "/software-engineering": "src/pages/SoftwareEngineeringPage/index.js",
   "/digital-growth": "src/pages/DigitalGrowthPage/index.js",
   "/about": "src/pages/AboutPage/About.jsx",
+  "/testimonials": "src/pages/TestimonialsPage/index.js",
+  "/industries": "src/pages/IndustriesPage/index.js",
+  "/projects": "src/pages/ProjectsPage/index.js",
   "/contact": "src/pages/ContactPage/index.js",
   "/careers": "src/pages/CareersPage/index.js",
-"/blog": "src/pages/BlogPage/index.js",
+"/insights": "src/pages/BlogPage/index.js",
   "/404": "src/pages/NotFound.jsx",
 };
 const routeModuleFor = (path) => {
-  if (path.startsWith("/blog/")) {
+  if (path.startsWith("/insights/") || path.startsWith("/blog/")) {
     return "src/pages/BlogPage/index.js";
+  }
+
+  if (path.startsWith("/projects/")) {
+    return "src/pages/ProjectsPage/index.js";
   }
 
   if (path.startsWith("/careers/")) {

@@ -39,7 +39,7 @@ import { breadcrumbs, webPage } from "../../lib/structuredData";
 
 import "./AboutScaalablePage.css";
 
-const ABOUT_SCAALABLE_PATH = "/blog/about-scaalable";
+const ABOUT_SCAALABLE_PATH = "/insights/about-scaalable";
 
 const aboutScaalableSeo = () => ({
   meta: {
@@ -57,7 +57,7 @@ const aboutScaalableSeo = () => ({
       type: "AboutPage",
     }),
     breadcrumbs([
-      { name: "Blog", path: "/blog" },
+      { name: "Insights", path: "/insights" },
       { name: "About Scaalable", path: ABOUT_SCAALABLE_PATH },
     ]),
   ],
@@ -271,8 +271,8 @@ const AboutScaalablePage = () => {
         <div className="as-hero__ambient" aria-hidden="true" />
         <Container>
           <div className="as-hero__breadcrumb-nav">
-            <Link to="/blog" className="as-hero__back-link">
-              ← Blog
+            <Link to="/insights" className="as-hero__back-link">
+              ← Insights
             </Link>
             <span className="as-hero__breadcrumb-sep" aria-hidden="true">/</span>
             <span className="as-hero__breadcrumb-current">About Scaalable</span>

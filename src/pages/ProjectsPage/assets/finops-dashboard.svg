@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f1b3d"/>
+      <stop offset="55%" stop-color="#172d63"/>
+      <stop offset="100%" stop-color="#2c1d63"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b93ffb"/>
+      <stop offset="50%" stop-color="#8939fa"/>
+      <stop offset="100%" stop-color="#0082f9"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="540" cy="60" r="140" fill="#8939fa" fill-opacity="0.22"/>
+  <circle cx="80" cy="360" r="130" fill="#0082f9" fill-opacity="0.2"/>
+  <!-- Window -->
+  <rect x="48" y="42" width="544" height="316" rx="18" fill="#ffffff" fill-opacity="0.97"/>
+  <rect x="48" y="42" width="544" height="40" rx="18" fill="#f1f5f9"/>
+  <rect x="48" y="66" width="544" height="16" fill="#f1f5f9"/>
+  <circle cx="74" cy="62" r="5" fill="#ef4444"/>
+  <circle cx="92" cy="62" r="5" fill="#f59e0b"/>
+  <circle cx="110" cy="62" r="5" fill="#22c55e"/>
+  <text x="136" y="66" fill="#334155" font-family="Poppins, Inter, sans-serif" font-size="12" font-weight="600">FinOps Cloud Analytics</text>
+  <rect x="466" y="51" width="106" height="22" rx="11" fill="url(#brand)"/>
+  <text x="519" y="66" fill="#ffffff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">-38% Waste</text>
+  <!-- Sidebar -->
+  <rect x="68" y="102" width="102" height="236" rx="10" fill="#f8fafc"/>
+  <rect x="82" y="118" width="74" height="10" rx="5" fill="url(#brand)"/>
+  <rect x="82" y="142" width="58" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="82" y="162" width="66" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="82" y="182" width="50" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="82" y="202" width="62" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="82" y="276" width="74" height="46" rx="8" fill="#eff4fc"/>
+  <text x="119" y="295" fill="#0056d6" font-family="Inter, sans-serif" font-size="9" font-weight="600" text-anchor="middle">Uptime SLA</text>
+  <text x="119" y="313" fill="#1a1a2e" font-family="Poppins, sans-serif" font-size="15" font-weight="700" text-anchor="middle">99.9%</text>
+  <!-- KPI Row -->
+  <rect x="188" y="102" width="122" height="68" rx="10" fill="#eff4fc" stroke="#dbeafe"/>
+  <text x="202" y="122" fill="#475569" font-family="Inter, sans-serif" font-size="10" font-weight="500">Monthly Spend</text>
+  <text x="202" y="149" fill="#1a1a2e" font-family="Poppins, sans-serif" font-size="20" font-weight="700">$42.8k</text>
+  <rect x="322" y="102" width="122" height="68" rx="10" fill="#f5f3ff" stroke="#e9d5ff"/>
+  <text x="336" y="122" fill="#475569" font-family="Inter, sans-serif" font-size="10" font-weight="500">Savings Flagged</text>
+  <text x="336" y="149" fill="#8939fa" font-family="Poppins, sans-serif" font-size="20" font-weight="700">$16.2k</text>
+  <rect x="456" y="102" width="116" height="68" rx="10" fill="#ecfeff" stroke="#cffafe"/>
+  <text x="470" y="122" fill="#475569" font-family="Inter, sans-serif" font-size="10" font-weight="500">Report Speed</text>
+  <text x="470" y="149" fill="#0891b2" font-family="Poppins, sans-serif" font-size="20" font-weight="700">10x</text>
+  <!-- Chart Card -->
+  <rect x="188" y="184" width="384" height="154" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="204" y="206" fill="#1a1a2e" font-family="Poppins, sans-serif" font-size="12" font-weight="600">Cloud Spend Forecast &amp; Anomaly Detection</text>
+  <line x1="204" y1="242" x2="556" y2="242" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+  <line x1="204" y1="274" x2="556" y2="274" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+  <line x1="204" y1="306" x2="556" y2="306" stroke="#e2e8f0"/>
+  <path d="M204 294 L256 268 L308 278 L360 242 L412 254 L464 226 L516 234 L556 218 L556 306 L204 306 Z" fill="url(#area)"/>
+  <polyline points="204,294 256,268 308,278 360,242 412,254 464,226 516,234 556,218" stroke="#0082f9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="360" cy="242" r="5" fill="#ffffff" stroke="#8939fa" stroke-width="3"/>
+  <circle cx="464" cy="226" r="5" fill="#ffffff" stroke="#06b6d4" stroke-width="3"/>
+  <circle cx="556" cy="218" r="5" fill="#ffffff" stroke="#0082f9" stroke-width="3"/>
+</svg>

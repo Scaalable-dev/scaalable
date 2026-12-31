@@ -484,3 +484,317 @@
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+/* ==========================================================================
+   INSIGHTS UPGRADES — Featured Article, Category Chips, Meta & Load More
+   Token-based BEM styles extending existing BlogPage hero/CTA styling.
+   ========================================================================== */
+
+.insights-featured {
+  padding-block: var(--section-padding-y-sm);
+}
+
+.insights-featured__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+}
+
+.insights-featured__media {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-light);
+}
+
+.insights-featured__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.insights-featured__meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.insights-featured__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
+}
+
+.insights-featured__excerpt {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+.insights-featured__actions {
+  margin-top: var(--space-2);
+}
+
+.insights-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.insights-meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.insights-card__meta {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.insights-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.insights-filters__chip {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-normal),
+    border-color var(--transition-normal),
+    color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.insights-filters__chip:hover {
+  color: var(--color-brand-600);
+  border-color: var(--color-brand-primary);
+  background: var(--color-surface-hover);
+}
+
+.insights-filters__chip.is-active {
+  color: var(--color-text-white);
+  background: var(--gradient-brand);
+  border-color: transparent;
+  box-shadow: var(--shadow-brand);
+}
+
+.insights-filters__chip:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.insights-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-10);
+}
+
+.insights-about-link-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+
+@media (max-width: 992px) {
+  .insights-featured__card {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+}
+
+
+/* ==========================================================================
+   INSIGHTS CINEMATIC POLISH & HARDENED FALLBACK
+   Orbs/grain disabled on touch and prefers-reduced-motion.
+   ========================================================================== */
+
+@keyframes ins-orb-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -4%, 0) scale(1.05);
+  }
+}
+
+@keyframes ins-orb-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4%, 4%, 0) scale(1.04);
+  }
+}
+
+.insights-hero-polished {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.insights-hero-polished .container {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+.insights-hero__ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.insights-hero__orb {
+  position: absolute;
+  border-radius: var(--radius-full);
+  filter: blur(72px);
+}
+
+.insights-hero__orb--blue {
+  top: -18%;
+  left: -8%;
+  width: 30rem;
+  height: 30rem;
+  background: var(--polish-orb-blue);
+  animation: ins-orb-drift-a 42s ease-in-out infinite;
+}
+
+.insights-hero__orb--purple {
+  bottom: -20%;
+  right: -8%;
+  width: 32rem;
+  height: 32rem;
+  background: var(--polish-orb-purple);
+  animation: ins-orb-drift-b 50s ease-in-out infinite;
+}
+
+.insights-hero__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--polish-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.insights-meta {
+  color: var(--polish-text-muted-aa);
+}
+
+.insights-card-polished {
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal),
+    border-color var(--transition-normal);
+}
+
+.insights-card-polished:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--polish-shadow-tinted);
+  border-color: var(--color-brand-primary);
+}
+
+.insights-card-polished .blog-card__media {
+  overflow: hidden;
+}
+
+.insights-card-polished .blog-card__visual {
+  transition: transform 420ms var(--ease-out-expo);
+}
+
+.insights-card-polished:hover .blog-card__visual {
+  transform: scale(1.05);
+}
+
+.insights-featured,
+.blog-featured {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+.insights-fallback {
+  padding-block: var(--section-padding-y);
+  text-align: center;
+}
+
+.insights-fallback__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-3xl);
+  color: var(--color-text-primary);
+}
+
+.insights-fallback__text {
+  margin: 0 auto var(--space-8);
+  max-width: 52ch;
+  color: var(--color-text-secondary);
+}
+
+.insights-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .insights-hero__orb,
+  .insights-hero__grain {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insights-hero__orb,
+  .insights-hero__grain {
+    display: none;
+    animation: none;
+  }
+
+  .insights-card-polished,
+  .insights-card-polished .blog-card__visual {
+    transition: none;
+  }
+
+  .insights-card-polished:hover,
+  .insights-card-polished:hover .blog-card__visual {
+    transform: none;
+  }
+}

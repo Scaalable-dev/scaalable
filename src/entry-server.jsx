@@ -42,11 +42,30 @@ import { AI_AUTOMATION_PATH, seo as aiAutomationSeo } from "./pages/AiAutomation
 import { IT_SUPPORT_PATH, itSupportSeo } from "./pages/ItSupportPage/itSupportData";
 import { SOFTWARE_ENGINEERING_PATH, softwareSeo } from "./pages/SoftwareEngineeringPage/softwareEngineeringData";
 import { GROWTH_PATH, seo as growthSeo } from "./pages/DigitalGrowthPage/growthData";
+import {
+  TESTIMONIALS_PATH,
+  testimonialsSeo,
+} from "./pages/TestimonialsPage/testimonialsPageData";
+import {
+  INDUSTRIES_PATH,
+  industriesSeo,
+} from "./pages/IndustriesPage/industriesPageData";
+import {
+  PROJECTS_PATH,
+  projects,
+  projectsSeo,
+  projectDetailSeo,
+} from "./pages/ProjectsPage/projectsData";
 import { notFoundSeo } from "./pages/notFoundData";
 import { absoluteUrl } from "./lib/site";
 import { webPage, breadcrumbs } from "./lib/structuredData";
 
-import { blogArticles, blogSeo } from "./pages/BlogPage/blogArticles";
+import {
+  INSIGHTS_PATH,
+  articleSeo,
+  blogArticles,
+  blogSeo,
+} from "./pages/BlogPage/blogArticles";
 import { careersSeo } from "./data/jobs";
 
 /* Each route, and the file it is written to. `out` is relative to dist/ and
@@ -60,30 +79,6 @@ import { careersSeo } from "./data/jobs";
    The 404 is prerendered too, to a flat 404.html rather than a directory: the
    route matches nothing in particular, so there is no path to place it at —
    it exists for the host to serve when a URL matches no file. */
-
-const articleSeo = (slug) => {
-  const article = blogArticles[slug];
-
-  return {
-    meta: {
-      title: `${article.title} | Scaalable Insights`,
-      description: article.intro,
-      canonical: absoluteUrl(`/blog/${slug}`),
-    },
-    jsonLd: [
-      webPage({
-        path: `/blog/${slug}`,
-        title: article.title,
-        description: article.intro,
-        type: "Article",
-      }),
-      breadcrumbs([
-        { name: "Blog", path: "/blog" },
-        { name: article.category, path: `/blog/${slug}` },
-      ]),
-    ],
-  };
-};
 
 export const routes = [
   { path: HOME_PATH, out: "index.html", seo: homeSeo },
@@ -100,12 +95,32 @@ export const routes = [
   { path: SOFTWARE_ENGINEERING_PATH, out: "software-engineering/index.html", seo: softwareSeo },
   { path: GROWTH_PATH, out: "digital-growth/index.html", seo: growthSeo },
   { path: ABOUT_PATH, out: "about/index.html", seo: aboutSeo },
+  {
+    path: TESTIMONIALS_PATH,
+    out: "testimonials/index.html",
+    seo: testimonialsSeo,
+  },
+  {
+    path: INDUSTRIES_PATH,
+    out: "industries/index.html",
+    seo: industriesSeo,
+  },
+  {
+    path: PROJECTS_PATH,
+    out: "projects/index.html",
+    seo: projectsSeo,
+  },
+  ...projects.map((project) => ({
+    path: `${PROJECTS_PATH}/${project.slug}`,
+    out: `projects/${project.slug}/index.html`,
+    seo: () => projectDetailSeo(project.slug),
+  })),
   { path: CONTACT_PATH, out: "contact/index.html", seo: contactSeo },
 
-  { path: "/blog", out: "blog/index.html", seo: blogSeo },
+  { path: INSIGHTS_PATH, out: "insights/index.html", seo: blogSeo },
   ...Object.keys(blogArticles).map((slug) => ({
-    path: `/blog/${slug}`,
-    out: `blog/${slug}/index.html`,
+    path: `${INSIGHTS_PATH}/${slug}`,
+    out: `insights/${slug}/index.html`,
     seo: () => articleSeo(slug),
   })),
 

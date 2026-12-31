@@ -17,8 +17,11 @@ import {
 export const navigateLinks = [
   { id: "home", title: "Home", to: "/" },
   { id: "services", title: "Services", to: "/services" },
+  { id: "industries", title: "Industries", to: "/industries" },
+  { id: "projects", title: "Projects", to: "/projects" },
   { id: "about", title: "About", to: "/about" },
-  { id: "blog", title: "Blog", to: "/blog" },
+  { id: "testimonials", title: "Testimonials", to: "/testimonials" },
+  { id: "insights", title: "Insights", to: "/insights" },
   { id: "careers", title: "Careers", to: "/careers" },
   { id: "contact", title: "Contact", to: "/contact" },
 ];

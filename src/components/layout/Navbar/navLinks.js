@@ -15,14 +15,29 @@ const navLinks = [
     to: "/services",
   },
   {
+    id: "industries",
+    label: "Industries",
+    to: "/industries",
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    to: "/projects",
+  },
+  {
     id: "about",
     label: "About",
     to: "/about",
   },
   {
-    id: "blog",
-    label: "Blog",
-    to: "/blog",
+    id: "testimonials",
+    label: "Testimonials",
+    to: "/testimonials",
+  },
+  {
+    id: "insights",
+    label: "Insights",
+    to: "/insights",
   },
   {
     id: "careers",

@@ -1,22 +1,25 @@
 import { absoluteUrl } from "../../lib/site";
-import { breadcrumbs, webPage } from "../../lib/structuredData";
+import { articleSchema, breadcrumbs, webPage } from "../../lib/structuredData";
+
+export const INSIGHTS_PATH = "/insights";
+export const LEGACY_BLOG_PATH = "/blog";
 
 export const blogSeo = () => ({
   meta: {
-    title: "Blog | Scaalable Insights",
+    title: "Scaalable Insights | Web, AI, UX & SEO Guides",
     description:
       "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
-    canonical: absoluteUrl("/blog"),
+    canonical: absoluteUrl(INSIGHTS_PATH),
   },
   jsonLd: [
     webPage({
-      path: "/blog",
-      title: "Blog | Scaalable Insights",
+      path: INSIGHTS_PATH,
+      title: "Scaalable Insights | Web, AI, UX & SEO Guides",
       description:
         "Explore insights on website development, UI/UX engineering, SEO, AI automation and digital growth from Scaalable.",
       type: "CollectionPage",
     }),
-    breadcrumbs([{ name: "Blog", path: "/blog" }]),
+    breadcrumbs([{ name: "Insights", path: INSIGHTS_PATH }]),
   ],
 });
 
@@ -100,7 +103,7 @@ export const featuredArticlesList = [
     categorySlug: "software-development",
     title: "Website Design and Development: A Complete Guide for Modern Businesses",
     description: "A professional website brings together user experience, technology, performance, security, content, search optimization and business goals.",
-    href: "/blog/website-design-development",
+    href: "/insights/website-design-development",
   },
   {
     id: "ui-ux-engineering",
@@ -108,7 +111,7 @@ export const featuredArticlesList = [
     categorySlug: "ui-ux",
     title: "UI/UX Engineering: Build Better Digital Experiences for Businesses Today",
     description: "Explore how user interface design, user experience, design systems, interaction design and engineering create intuitive digital experiences.",
-    href: "/blog/ui-ux-engineering",
+    href: "/insights/ui-ux-engineering",
   },
   {
     id: "search-engine-optimization",
@@ -116,7 +119,7 @@ export const featuredArticlesList = [
     categorySlug: "seo-aeo-geo",
     title: "Search Engine Optimization: A Practical Guide to Growing Your Online Visibility",
     description: "Learn how relevant content, site architecture and technical accessibility support organic visibility and long-term digital growth.",
-    href: "/blog/search-engine-optimization",
+    href: "/insights/search-engine-optimization",
   },
   {
     id: "ai-automation-solutions",
@@ -124,6 +127,93 @@ export const featuredArticlesList = [
     categorySlug: "ai-automation",
     title: "Artificial Intelligence Automation Solutions: How Firms Can Work Smarter and Grow Faster",
     description: "See how AI-powered automation can reduce repetitive work, improve operations and help teams focus on higher-value decisions.",
-    href: "/blog/ai-automation-solutions",
+    href: "/insights/ai-automation-solutions",
   },
 ];
+
+/* Lightweight presentation metadata keyed by slug — keeps blogArticles
+   as the single source of truth with zero duplicated article content. */
+export const articleDatesBySlug = {
+  "about-scaalable": "2026-08-12",
+  "website-design-development": "2026-09-02",
+  "ui-ux-engineering": "2026-09-08",
+  "search-engine-optimization": "2026-09-14",
+  "ai-automation-solutions": "2026-09-18",
+};
+
+export const formatArticleDate = (isoDate) => {
+  if (!isoDate) return "";
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+};
+
+export const calculateReadTime = (art) => {
+  if (!art) return 3;
+  let words = (art.intro || "").split(/\s+/).length;
+  if (art.sections) {
+    art.sections.forEach(([h, b]) => {
+      words += (h || "").split(/\s+/).length + (b || "").split(/\s+/).length;
+    });
+  }
+  if (art.faqs) {
+    art.faqs.forEach(([q, a]) => {
+      words += (q || "").split(/\s+/).length + (a || "").split(/\s+/).length;
+    });
+  }
+  return Math.max(2, Math.ceil(words / 175));
+};
+
+export const insightsArticlesList = Object.values(blogArticles).map(
+  (article) => ({
+    id: article.slug,
+    slug: article.slug,
+    category: article.category,
+    categorySlug: article.categorySlug,
+    title: article.title,
+    description: article.intro,
+    date: articleDatesBySlug[article.slug] ?? "2026-09-18",
+    dateLabel: formatArticleDate(articleDatesBySlug[article.slug] ?? "2026-09-18"),
+    readTime: calculateReadTime(article),
+    href: `${INSIGHTS_PATH}/${article.slug}`,
+  }),
+);
+
+export const articleSeo = (slug) => {
+  const article = blogArticles[slug];
+  if (!article) return blogSeo();
+
+  const path = `${INSIGHTS_PATH}/${slug}`;
+  const datePublished = articleDatesBySlug[slug] ?? "2026-09-18";
+
+  return {
+    meta: {
+      title: `${article.title} | Scaalable Insights`,
+      description: article.intro,
+      canonical: absoluteUrl(path),
+    },
+    jsonLd: [
+      webPage({
+        path,
+        title: article.title,
+        description: article.intro,
+        type: "Article",
+      }),
+      articleSchema({
+        path,
+        title: article.title,
+        description: article.intro,
+        datePublished,
+        category: article.category,
+      }),
+      breadcrumbs([
+        { name: "Insights", path: INSIGHTS_PATH },
+        { name: article.category, path },
+      ]),
+    ],
+  };
+};

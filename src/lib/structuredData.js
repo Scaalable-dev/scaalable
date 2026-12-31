@@ -94,6 +94,28 @@ export const breadcrumbs = (trail) => ({
   ),
 });
 
+/* Article node for insights/blog detail pages. Ties the article to the
+   site's Organization and WebSite nodes by @id. */
+export const articleSchema = ({
+  path,
+  title,
+  description,
+  datePublished,
+  category,
+}) => ({
+  "@type": "Article",
+  "@id": `${absoluteUrl(path)}#article`,
+  headline: title,
+  description,
+  url: absoluteUrl(path),
+  mainEntityOfPage: { "@id": `${absoluteUrl(path)}#webpage` },
+  datePublished,
+  articleSection: category,
+  author: { "@id": ORGANIZATION_ID },
+  publisher: { "@id": ORGANIZATION_ID },
+  inLanguage: "en",
+});
+
 /* Eligible for the FAQ rich result. Answers are plain strings in faqData, and
    the spec accepts either plain text or HTML in acceptedAnswer.text. */
 export const faqPage = (items, path = "/") => ({

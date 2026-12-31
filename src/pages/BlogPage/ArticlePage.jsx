@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,34 +19,27 @@ import Button from "../../components/ui/Button";
 import Badge from "../../components/ui/Badge";
 import Reveal from "../../components/ui/Reveal";
 
-import { blogArticles, featuredArticlesList } from "./blogArticles";
+import {
+  articleDatesBySlug,
+  articleSeo,
+  blogArticles,
+  calculateReadTime,
+  formatArticleDate,
+  INSIGHTS_PATH,
+  insightsArticlesList,
+} from "./blogArticles";
 import ArticleVisual from "./ArticleVisual";
 import AboutScaalablePage from "./AboutScaalablePage";
+import InsightsErrorBoundary from "./InsightsErrorBoundary";
+import { sanitizeShareUrl } from "./insightsSecurityUtils";
+import NotFound from "../NotFound";
 
 import { applyPageSeo } from "../../lib/pageMeta";
 import { absoluteUrl } from "../../lib/site";
-import { breadcrumbs, webPage } from "../../lib/structuredData";
 
 import "./ArticlePage.css";
 
-/* Calculate authentic reading time from actual article text */
-const calculateReadTime = (art) => {
-  if (!art) return 3;
-  let words = (art.intro || "").split(/\s+/).length;
-  if (art.sections) {
-    art.sections.forEach(([h, b]) => {
-      words += (h || "").split(/\s+/).length + (b || "").split(/\s+/).length;
-    });
-  }
-  if (art.faqs) {
-    art.faqs.forEach(([q, a]) => {
-      words += (q || "").split(/\s+/).length + (a || "").split(/\s+/).length;
-    });
-  }
-  return Math.max(2, Math.ceil(words / 175));
-};
-
-const ArticlePage = () => {
+const ArticlePageContent = () => {
   const { slug } = useParams();
   const location = useLocation();
 
@@ -67,29 +60,10 @@ const ArticlePage = () => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [isTocOpen, setIsTocOpen] = useState(false);
 
-  // SEO metadata application
+  // SEO metadata application (canonical /insights/:slug + Article JSON-LD)
   useEffect(() => {
     if (!article) return;
-    const path = `/blog/${resolvedSlug}`;
-    applyPageSeo({
-      meta: {
-        title: `${article.title} | Scaalable Insights`,
-        description: article.intro,
-        canonical: absoluteUrl(path),
-      },
-      jsonLd: [
-        webPage({
-          path,
-          title: article.title,
-          description: article.intro,
-          type: "Article",
-        }),
-        breadcrumbs([
-          { name: "Blog", path: "/blog" },
-          { name: article.category, path },
-        ]),
-      ],
-    });
+    applyPageSeo(articleSeo(resolvedSlug));
   }, [article, resolvedSlug]);
 
   // Reading progress tracker
@@ -161,26 +135,42 @@ const ArticlePage = () => {
     return <AboutScaalablePage />;
   }
 
-  // If article not found in dictionary, redirect to blog home
+  // Unknown slugs render the existing NotFound component untouched.
   if (!article) {
-    return <Navigate to="/blog" replace />;
+    return <NotFound />;
   }
 
   const readTime = calculateReadTime(article);
+  const publishedDate = articleDatesBySlug[resolvedSlug] ?? "2026-09-18";
+  const publishedDateLabel = formatArticleDate(publishedDate);
+  const shareUrl = absoluteUrl(`${INSIGHTS_PATH}/${resolvedSlug}`);
+  const encodedUrl = encodeURIComponent(shareUrl);
+  const encodedTitle = encodeURIComponent(article.title);
+  const linkedInShareUrl = sanitizeShareUrl(
+    `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+  );
+  const xShareUrl = sanitizeShareUrl(
+    `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+  );
+  const emailShareUrl = sanitizeShareUrl(
+    `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
+  );
 
   // Compute Previous and Next articles for navigation
-  const currentIndex = featuredArticlesList.findIndex((item) => item.id === resolvedSlug);
+  const currentIndex = insightsArticlesList.findIndex(
+    (item) => item.id === resolvedSlug,
+  );
   const prevArticle =
     currentIndex > 0
-      ? featuredArticlesList[currentIndex - 1]
-      : featuredArticlesList[featuredArticlesList.length - 1];
+      ? insightsArticlesList[currentIndex - 1]
+      : insightsArticlesList[insightsArticlesList.length - 1];
   const nextArticle =
-    currentIndex !== -1 && currentIndex < featuredArticlesList.length - 1
-      ? featuredArticlesList[currentIndex + 1]
-      : featuredArticlesList[0];
+    currentIndex !== -1 && currentIndex < insightsArticlesList.length - 1
+      ? insightsArticlesList[currentIndex + 1]
+      : insightsArticlesList[0];
 
   // Related articles (excluding current article)
-  const relatedArticles = featuredArticlesList
+  const relatedArticles = insightsArticlesList
     .filter((item) => item.id !== resolvedSlug)
     .slice(0, 3);
 
@@ -205,14 +195,14 @@ const ArticlePage = () => {
           <nav className="art-breadcrumb" aria-label="Breadcrumb">
             <ol>
               <li>
-                <Link to="/blog" className="art-breadcrumb__link">
-                  Blog
+                <Link to={INSIGHTS_PATH} className="art-breadcrumb__link">
+                  Insights
                 </Link>
               </li>
               <li aria-hidden="true" className="art-breadcrumb__sep">/</li>
               <li>
-                <Link to="/blog#featured-articles" className="art-breadcrumb__link">
-                  Featured Articles
+                <Link to={`${INSIGHTS_PATH}#featured-articles`} className="art-breadcrumb__link">
+                  All Articles
                 </Link>
               </li>
               <li aria-hidden="true" className="art-breadcrumb__sep">/</li>
@@ -230,6 +220,9 @@ const ArticlePage = () => {
                   <Badge variant="primary" className="art-hero__badge">
                     {article.category}
                   </Badge>
+                  <span className="art-hero__meta-pill">
+                    <time dateTime={publishedDate}>{publishedDateLabel}</time>
+                  </span>
                   <span className="art-hero__meta-pill">
                     <Clock size={13} aria-hidden="true" />
                     <span>{readTime} min read</span>
@@ -261,24 +254,60 @@ const ArticlePage = () => {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyLink}
-                    className="art-share-btn"
-                    aria-label="Share article link"
-                  >
-                    {copiedLink ? (
-                      <>
-                        <Check size={14} className="art-share-btn__icon art-share-btn__icon--check" />
-                        <span>Link Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Share2 size={14} className="art-share-btn__icon" />
-                        <span>Share</span>
-                      </>
+                  <div className="art-share-group" aria-label="Share this article">
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="art-share-btn"
+                      aria-label="Copy article link"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check size={14} className="art-share-btn__icon art-share-btn__icon--check" />
+                          <span>Link Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Share2 size={14} className="art-share-btn__icon" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
+
+                    {linkedInShareUrl && (
+                      <a
+                        href={linkedInShareUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="art-share-btn"
+                        aria-label="Share on LinkedIn"
+                      >
+                        <span>LinkedIn</span>
+                      </a>
                     )}
-                  </button>
+
+                    {xShareUrl && (
+                      <a
+                        href={xShareUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="art-share-btn"
+                        aria-label="Share on X"
+                      >
+                        <span>X</span>
+                      </a>
+                    )}
+
+                    {emailShareUrl && (
+                      <a
+                        href={emailShareUrl}
+                        className="art-share-btn"
+                        aria-label="Share via email"
+                      >
+                        <span>Email</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </Reveal>
             </div>
@@ -381,8 +410,8 @@ const ArticlePage = () => {
                     <span>Back to Top</span>
                   </button>
 
-                  <Link to="/blog#featured-articles" className="art-toc__back-link">
-                    ← All Articles
+                  <Link to={`${INSIGHTS_PATH}#featured-articles`} className="art-toc__back-link">
+                    ← All Insights
                   </Link>
                 </div>
               </div>
@@ -602,5 +631,11 @@ const ArticlePage = () => {
     </div>
   );
 };
+
+const ArticlePage = () => (
+  <InsightsErrorBoundary>
+    <ArticlePageContent />
+  </InsightsErrorBoundary>
+);
 
 export default ArticlePage;

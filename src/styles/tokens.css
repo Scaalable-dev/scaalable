@@ -364,3 +364,33 @@
   --sp-heading-max: 46rem;
   --sp-visual-tilt: 3deg;
 }
+
+
+/* ==========================================================================
+   ADDITIVE POLISH TOKENS (--polish-* only; no existing tokens modified)
+   ========================================================================== */
+
+:root {
+  --polish-grain-opacity: 0.035;
+  --polish-orb-blue: radial-gradient(circle, rgba(0, 130, 249, 0.24) 0%, transparent 70%);
+  --polish-orb-purple: radial-gradient(circle, rgba(137, 57, 250, 0.22) 0%, transparent 70%);
+  --polish-orb-cyan: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, transparent 70%);
+  --polish-rim-gradient: linear-gradient(
+    135deg,
+    rgba(185, 63, 251, 0.45),
+    rgba(0, 130, 249, 0.35),
+    rgba(6, 182, 212, 0.3)
+  );
+  --polish-shadow-tinted: 0 18px 42px -12px rgba(0, 130, 249, 0.16),
+    0 8px 20px -10px rgba(137, 57, 250, 0.12);
+  --polish-divider-hairline: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 130, 249, 0.24) 25%,
+    rgba(137, 57, 250, 0.24) 50%,
+    rgba(6, 182, 212, 0.2) 75%,
+    transparent 100%
+  );
+  --polish-text-muted-aa: #4a5568;
+  --polish-accent-text-aa: #0056d6;
+}
