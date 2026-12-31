@@ -3,10 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
+  ExternalLink,
   Eye,
   FileText,
-  Loader2,
   RefreshCw,
   RotateCcw,
   Search,
@@ -22,12 +21,10 @@ import {
 } from "../../components/admin/AdminUI";
 import {
   APPLICATION_STATUS_OPTIONS,
-  downloadApplicationResume,
   formatApplicationStatus,
   getAdminApplications,
 } from "../../services/applicationsService";
 import { getAdminJobs } from "../../services/jobsService";
-import { notifyError } from "../../utils/notify";
 import {
   formatDate,
   formatExperience,
@@ -65,8 +62,6 @@ const AdminApplicationsPage = () => {
     },
     error: "",
   });
-
-  const [downloadingId, setDownloadingId] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -195,20 +190,6 @@ const AdminApplicationsPage = () => {
       setBackendPage(nextPage);
     } else {
       setClientPage(nextPage);
-    }
-  };
-
-  const handleDownloadResume = async (application) => {
-    setDownloadingId(application.id);
-    try {
-      await downloadApplicationResume(application);
-    } catch (err) {
-      notifyError(
-        "Download Failed",
-        err?.message || "Could not download the candidate's resume.",
-      );
-    } finally {
-      setDownloadingId(null);
     }
   };
 
@@ -403,20 +384,18 @@ const AdminApplicationsPage = () => {
                             <span>View</span>
                           </Link>
 
-                          <button
-                            type="button"
-                            className="admin-icon-btn"
-                            onClick={() => handleDownloadResume(app)}
-                            disabled={downloadingId === app.id}
-                            title="Download resume"
-                            aria-label={`Download resume for ${app.name}`}
-                          >
-                            {downloadingId === app.id ? (
-                              <Loader2 size={15} className="admin-spin" />
-                            ) : (
-                              <Download size={15} />
-                            )}
-                          </button>
+                          {app.resumeUrl && (
+                            <a
+                              href={app.resumeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="admin-icon-btn"
+                              title="Open CV in Google Drive"
+                              aria-label={`Open CV in Google Drive for ${app.name}`}
+                            >
+                              <ExternalLink size={15} />
+                            </a>
+                          )}
                         </div>
                       </td>
                     </tr>

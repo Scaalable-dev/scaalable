@@ -39,10 +39,6 @@ export const API_ENDPOINTS = {
     `/api/applications/${encodeURIComponent(id)}/status`,
   adminApplicationNotes: (id) =>
     `/api/applications/${encodeURIComponent(id)}/notes`,
-  adminApplicationResume: (id) =>
-    `/api/applications/${encodeURIComponent(id)}/resume`,
-  adminApplicationDocument: (id) =>
-    `/api/applications/${encodeURIComponent(id)}/document`,
 
   // Admin Contact Queries Management
   adminQueries: "/api/queries",

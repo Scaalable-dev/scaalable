@@ -36,8 +36,6 @@ import {
 } from "../../components/admin/AdminUI";
 import {
   addApplicationNote,
-  downloadApplicationDocument,
-  downloadApplicationResume,
   formatApplicationStatus,
   formatEmploymentStatus,
   formatNoticePeriod,
@@ -46,6 +44,7 @@ import {
   getApplicationNotes,
   updateAdminApplicationStatus,
 } from "../../services/applicationsService";
+import { getGoogleDriveDownloadUrl } from "../../utils/validation";
 import { notifyError, notifySuccess } from "../../utils/notify";
 import { formatDateTime, formatExperience } from "../../utils/formatters";
 import "./AdminApplicationDetailPage.css";
@@ -80,9 +79,6 @@ const AdminApplicationDetailPage = () => {
   const [newNote, setNewNote] = useState("");
   const [noteError, setNoteError] = useState("");
   const [isAddingNote, setIsAddingNote] = useState(false);
-
-  const [isDownloadingResume, setIsDownloadingResume] = useState(false);
-  const [isDownloadingDoc, setIsDownloadingDoc] = useState(false);
 
   // Load application details via GET /api/applications/:id
   useEffect(() => {
@@ -199,36 +195,6 @@ const AdminApplicationDetailPage = () => {
     }
   };
 
-  const handleDownloadResume = async () => {
-    if (!application) return;
-    setIsDownloadingResume(true);
-    try {
-      await downloadApplicationResume(application);
-    } catch (err) {
-      notifyError(
-        "Download Failed",
-        err?.message || "Could not download the candidate's resume.",
-      );
-    } finally {
-      setIsDownloadingResume(false);
-    }
-  };
-
-  const handleDownloadDocument = async () => {
-    if (!application) return;
-    setIsDownloadingDoc(true);
-    try {
-      await downloadApplicationDocument(application);
-    } catch (err) {
-      notifyError(
-        "Download Failed",
-        err?.message || "Could not download the additional document.",
-      );
-    } finally {
-      setIsDownloadingDoc(false);
-    }
-  };
-
   if (isLoadingApp) {
     return (
       <AdminPanel>
@@ -308,21 +274,19 @@ const AdminApplicationDetailPage = () => {
             >
               Refresh
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleDownloadResume}
-              disabled={isDownloadingResume}
-              startIcon={
-                isDownloadingResume ? (
-                  <Loader2 size={15} className="admin-spin" />
-                ) : (
-                  <Download size={15} />
-                )
-              }
-            >
-              {isDownloadingResume ? "Downloading..." : "Download Resume"}
-            </Button>
+            {application.resumeUrl && (
+              <Button
+                as="a"
+                href={application.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="primary"
+                size="sm"
+                startIcon={<ExternalLink size={15} />}
+              >
+                Open CV (Drive)
+              </Button>
+            )}
           </>
         }
       />
@@ -550,60 +514,79 @@ const AdminApplicationDetailPage = () => {
                 <div className="admin-app-detail__resume-info">
                   <FileText size={20} aria-hidden="true" />
                   <div>
-                    <strong>
-                      {application.resumeFilename || "Candidate Resume"}
-                    </strong>
+                    <strong>Resume / CV (Google Drive)</strong>
                     <span>
-                      Protected download via authenticated admin session
+                      {application.resumeUrl || "No Google Drive CV link provided"}
                     </span>
                   </div>
                 </div>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={handleDownloadResume}
-                  disabled={isDownloadingResume}
-                  startIcon={
-                    isDownloadingResume ? (
-                      <Loader2 size={14} className="admin-spin" />
-                    ) : (
-                      <Download size={14} />
-                    )
-                  }
-                >
-                  {isDownloadingResume ? "Downloading..." : "Download Resume"}
-                </Button>
+                {application.resumeUrl && (
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <Button
+                      as="a"
+                      href={application.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="primary"
+                      size="sm"
+                      startIcon={<ExternalLink size={14} />}
+                    >
+                      Open in Drive
+                    </Button>
+                    {getGoogleDriveDownloadUrl(application.resumeUrl) && (
+                      <Button
+                        as="a"
+                        href={getGoogleDriveDownloadUrl(application.resumeUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="outline"
+                        size="sm"
+                        startIcon={<Download size={14} />}
+                      >
+                        Direct Download
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {application.hasAdditionalDocument && (
+              {application.additionalDocumentUrl && (
                 <div className="admin-app-detail__resume-row">
                   <div className="admin-app-detail__resume-info">
                     <FileText size={20} aria-hidden="true" />
                     <div>
-                      <strong>
-                        {application.additionalDocumentFilename ||
-                          "Additional Document"}
-                      </strong>
-                      <span>
-                        Protected download via authenticated admin session
-                      </span>
+                      <strong>Additional Document (Google Drive)</strong>
+                      <span>{application.additionalDocumentUrl}</span>
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleDownloadDocument}
-                    disabled={isDownloadingDoc}
-                    startIcon={
-                      isDownloadingDoc ? (
-                        <Loader2 size={14} className="admin-spin" />
-                      ) : (
-                        <Download size={14} />
-                      )
-                    }
-                  >
-                    {isDownloadingDoc ? "Downloading..." : "Download Document"}
-                  </Button>
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <Button
+                      as="a"
+                      href={application.additionalDocumentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="outline"
+                      size="sm"
+                      startIcon={<ExternalLink size={14} />}
+                    >
+                      Open in Drive
+                    </Button>
+                    {getGoogleDriveDownloadUrl(application.additionalDocumentUrl) && (
+                      <Button
+                        as="a"
+                        href={getGoogleDriveDownloadUrl(
+                          application.additionalDocumentUrl,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="outline"
+                        size="sm"
+                        startIcon={<Download size={14} />}
+                      >
+                        Download
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )}
 
