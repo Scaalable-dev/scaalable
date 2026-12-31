@@ -166,12 +166,15 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 220px;
   color: var(--color-brand-primary);
 }
 
 .admin-app-detail__resume-info div {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .admin-app-detail__resume-info strong {
@@ -182,6 +185,7 @@
 .admin-app-detail__resume-info span {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .admin-app-detail__cover {

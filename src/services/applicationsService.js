@@ -1,19 +1,18 @@
 /* ==========================================================================
    JOB APPLICATIONS SERVICE (PUBLIC + ADMIN)
    Public:
-     POST   /api/applications             (multipart/form-data)
+     POST   /api/applications             (application/json)
    Admin (HttpOnly cookie `cms_admin_token` via credentials: "include"):
      GET    /api/applications
      GET    /api/applications/:id
      PATCH  /api/applications/:id/status
      GET    /api/applications/:id/notes
      POST   /api/applications/:id/notes
-     GET    /api/applications/:id/resume
-     GET    /api/applications/:id/document
    ========================================================================== */
 
-import { apiRequest, apiUploadFormData } from "./apiClient";
+import { apiRequest } from "./apiClient";
 import { API_ENDPOINTS } from "./endpoints";
+import { normalizeGoogleDriveUrl } from "../utils/validation";
 
 export const EMPLOYMENT_STATUS_OPTIONS = [
   { value: "STUDENT", label: "Student" },
@@ -129,29 +128,15 @@ const parseSkills = (value) => {
   return [];
 };
 
-const sanitizeFilename = (rawName) => {
-  if (!rawName || typeof rawName !== "string") return "";
-  return rawName.trim().split(/[\\/]/).pop() || "";
-};
-
 export const normalizeApplication = (raw) => {
   if (!raw || typeof raw !== "object") return null;
 
   const jobId = raw.job_id ?? raw.jobId ?? raw.job?.id ?? null;
   const rawJobTitle = raw.job_title ?? raw.jobTitle ?? raw.job?.title ?? "";
 
-  const rawResumeName =
-    raw.resume_original_name ??
-    raw.resume_filename ??
-    raw.resumeFilename ??
-    raw.resume_name ??
-    "";
-
-  const rawAdditionalDocName =
-    raw.additional_document_original_name ??
-    raw.additional_document_filename ??
-    raw.additional_document_name ??
-    "";
+  const resumeUrl = raw.resume_url ?? raw.resumeUrl ?? "";
+  const additionalDocumentUrl =
+    raw.additional_document_url ?? raw.additionalDocumentUrl ?? "";
 
   const fullName =
     raw.full_name ?? raw.fullName ?? raw.name ?? raw.applicant_name ?? "";
@@ -215,16 +200,15 @@ export const normalizeApplication = (raw) => {
         raw.privacy_consent === "true" ||
         raw.privacyConsent === true,
     ),
-    hasResume: Boolean(
-      raw.has_resume ??
-        (rawResumeName || raw.resume_download_url || raw.resume_path || raw.resume),
-    ),
-    resumeFilename: sanitizeFilename(rawResumeName),
+    hasResume: Boolean(raw.has_resume ?? resumeUrl),
+    resumeUrl: typeof resumeUrl === "string" ? resumeUrl.trim() : "",
     hasAdditionalDocument: Boolean(
-      raw.has_additional_document ??
-        (rawAdditionalDocName || raw.additional_document_download_url),
+      raw.has_additional_document ?? additionalDocumentUrl,
     ),
-    additionalDocumentFilename: sanitizeFilename(rawAdditionalDocName),
+    additionalDocumentUrl:
+      typeof additionalDocumentUrl === "string"
+        ? additionalDocumentUrl.trim()
+        : "",
     coverLetter: raw.cover_letter ?? raw.coverLetter ?? "",
     status: normalizeStatusEnum(raw.status),
     createdAt: raw.created_at ?? raw.createdAt ?? raw.applied_at ?? null,
@@ -253,14 +237,6 @@ export const normalizeNote = (raw) => {
   };
 };
 
-const appendOptional = (formData, key, value) => {
-  if (value === undefined || value === null) return;
-  const trimmed = String(value).trim();
-  if (trimmed !== "") {
-    formData.append(key, trimmed);
-  }
-};
-
 const extractApplicationId = (payload) => {
   if (!payload || typeof payload !== "object") return null;
 
@@ -284,74 +260,75 @@ const extractApplicationId = (payload) => {
 
 /* ---------------- PUBLIC SUBMISSION (POST /api/applications) ---------------- */
 
-export const submitJobApplication = async (
-  fields,
-  { onProgress = null, signal = undefined } = {},
-) => {
-  const formData = new FormData();
+export const submitJobApplication = async (fields, { signal = undefined } = {}) => {
+  const toOptionalString = (value) => {
+    if (value === undefined || value === null) return null;
+    const trimmed = String(value).trim();
+    return trimmed !== "" ? trimmed : null;
+  };
 
-  // Include job_id only when applying to a specific published job; omit for general application
+  const toOptionalNumber = (value) => {
+    if (value === undefined || value === null || String(value).trim() === "") {
+      return null;
+    }
+    const num = Number(value);
+    return Number.isFinite(num) ? num : null;
+  };
+
+  const cleanedSkills = Array.isArray(fields.skills)
+    ? fields.skills.map((s) => String(s).trim()).filter(Boolean)
+    : [];
+
+  const canonicalResumeUrl =
+    normalizeGoogleDriveUrl(fields.resume_url, { allowFolders: false }) ||
+    String(fields.resume_url || "").trim();
+  const rawAdditionalUrl = toOptionalString(fields.additional_document_url);
+  const canonicalAdditionalUrl = rawAdditionalUrl
+    ? normalizeGoogleDriveUrl(rawAdditionalUrl, { allowFolders: true }) ||
+      rawAdditionalUrl
+    : null;
+
+  const body = {
+    full_name: fields.full_name.trim(),
+    email: fields.email.trim(),
+    phone: fields.phone.trim(),
+    current_location: fields.current_location.trim(),
+    linkedin_url: toOptionalString(fields.linkedin_url),
+    github_url: toOptionalString(fields.github_url),
+    portfolio_url: toOptionalString(fields.portfolio_url),
+    total_experience: Number(fields.total_experience),
+    relevant_experience: Number(fields.relevant_experience),
+    current_employment_status: fields.current_employment_status.trim(),
+    current_company: toOptionalString(fields.current_company),
+    current_designation: toOptionalString(fields.current_designation),
+    current_ctc: toOptionalNumber(fields.current_ctc),
+    expected_ctc: Number(fields.expected_ctc),
+    notice_period: fields.notice_period.trim(),
+    highest_qualification: fields.highest_qualification.trim(),
+    specialization: fields.specialization.trim(),
+    college_name: fields.college_name.trim(),
+    graduation_year: Number(fields.graduation_year),
+    cgpa_or_percentage: toOptionalString(fields.cgpa_or_percentage),
+    skills: cleanedSkills,
+    resume_url: canonicalResumeUrl,
+    additional_document_url: canonicalAdditionalUrl,
+    cover_letter: toOptionalString(fields.cover_letter),
+    privacy_consent: Boolean(fields.privacy_consent),
+  };
+
   if (
     fields.job_id !== undefined &&
     fields.job_id !== null &&
     String(fields.job_id).trim() !== ""
   ) {
-    formData.append("job_id", String(fields.job_id).trim());
+    body.job_id = Number(fields.job_id);
   }
 
-  // Personal Information (exact backend field: full_name)
-  formData.append("full_name", fields.full_name.trim());
-  formData.append("email", fields.email.trim());
-  formData.append("phone", fields.phone.trim());
-  formData.append("current_location", fields.current_location.trim());
-  appendOptional(formData, "linkedin_url", fields.linkedin_url);
-  appendOptional(formData, "github_url", fields.github_url);
-  appendOptional(formData, "portfolio_url", fields.portfolio_url);
-
-  // Professional Information
-  formData.append("total_experience", String(fields.total_experience).trim());
-  formData.append(
-    "relevant_experience",
-    String(fields.relevant_experience).trim(),
-  );
-  formData.append(
-    "current_employment_status",
-    fields.current_employment_status.trim(),
-  );
-  appendOptional(formData, "current_company", fields.current_company);
-  appendOptional(formData, "current_designation", fields.current_designation);
-  appendOptional(formData, "current_ctc", fields.current_ctc);
-  formData.append("expected_ctc", String(fields.expected_ctc).trim());
-  formData.append("notice_period", fields.notice_period.trim());
-
-  // Educational Information
-  formData.append("highest_qualification", fields.highest_qualification.trim());
-  formData.append("specialization", fields.specialization.trim());
-  formData.append("college_name", fields.college_name.trim());
-  formData.append("graduation_year", String(fields.graduation_year).trim());
-  appendOptional(formData, "cgpa_or_percentage", fields.cgpa_or_percentage);
-
-  // Skills as JSON string array
-  const cleanedSkills = Array.isArray(fields.skills)
-    ? fields.skills.map((s) => String(s).trim()).filter(Boolean)
-    : [];
-  formData.append("skills", JSON.stringify(cleanedSkills));
-
-  // Documents & Consent
-  if (fields.resume instanceof File) {
-    formData.append("resume", fields.resume);
-  }
-  if (fields.additional_document instanceof File) {
-    formData.append("additional_document", fields.additional_document);
-  }
-  appendOptional(formData, "cover_letter", fields.cover_letter);
-  formData.append("privacy_consent", fields.privacy_consent ? "true" : "false");
-
-  const responsePayload = await apiUploadFormData(
-    API_ENDPOINTS.applications,
-    formData,
-    { onProgress, signal },
-  );
+  const responsePayload = await apiRequest(API_ENDPOINTS.applications, {
+    method: "POST",
+    body,
+    signal,
+  });
 
   return {
     referenceId: extractApplicationId(responsePayload),
@@ -509,59 +486,4 @@ export const addApplicationNote = async (id, noteText) => {
         : payload?.data || payload;
 
   return normalizeNote(rawNote);
-};
-
-const triggerBlobDownload = (blob, filename) => {
-  const objectUrl = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1500);
-};
-
-const guessExtension = (contentType = "") => {
-  if (contentType.includes("wordprocessingml")) return ".docx";
-  if (contentType.includes("msword")) return ".doc";
-  return ".pdf";
-};
-
-/* Authenticated resume download: GET /api/applications/:id/resume */
-export const downloadApplicationResume = async (application) => {
-  const { blob, filename, contentType } = await apiRequest(
-    API_ENDPOINTS.adminApplicationResume(application.id),
-    {
-      method: "GET",
-      withCredentials: true,
-      responseType: "blob",
-    },
-  );
-
-  const safeName =
-    sanitizeFilename(filename) ||
-    application.resumeFilename ||
-    `${(application.name || "candidate").replace(/\s+/g, "_")}_resume${guessExtension(contentType)}`;
-
-  triggerBlobDownload(blob, safeName);
-};
-
-/* Authenticated additional document download: GET /api/applications/:id/document */
-export const downloadApplicationDocument = async (application) => {
-  const { blob, filename, contentType } = await apiRequest(
-    API_ENDPOINTS.adminApplicationDocument(application.id),
-    {
-      method: "GET",
-      withCredentials: true,
-      responseType: "blob",
-    },
-  );
-
-  const safeName =
-    sanitizeFilename(filename) ||
-    application.additionalDocumentFilename ||
-    `${(application.name || "candidate").replace(/\s+/g, "_")}_document${guessExtension(contentType)}`;
-
-  triggerBlobDownload(blob, safeName);
 };

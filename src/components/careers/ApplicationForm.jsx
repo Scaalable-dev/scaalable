@@ -20,7 +20,6 @@ import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
 import Textarea from "../ui/Textarea";
-import FileUpload from "../ui/FileUpload";
 import LegalModal from "../ui/modal/LegalModal/LegalModal";
 import {
   EMPLOYMENT_STATUS_OPTIONS,
@@ -34,6 +33,7 @@ import {
   MIN_GRADUATION_YEAR,
   isNonNegativeNumber,
   isValidEmail,
+  isValidGoogleDriveUrl,
   isValidGraduationYear,
   isValidHttpUrl,
   isValidPhone,
@@ -84,7 +84,9 @@ const INITIAL_FORM = {
   graduation_year: "",
   cgpa_or_percentage: "",
 
-  // Section E: Documents (optional cover letter)
+  // Section E: Documents (Public Google Drive URLs & optional cover letter)
+  resume_url: "",
+  additional_document_url: "",
   cover_letter: "",
 
   // Section F: Privacy Consent
@@ -113,8 +115,8 @@ const FIELD_ORDER = [
   "graduation_year",
   "cgpa_or_percentage",
   "skills",
-  "resume",
-  "additional_document",
+  "resume_url",
+  "additional_document_url",
   "cover_letter",
   "privacy_consent",
 ];
@@ -130,13 +132,10 @@ const ApplicationForm = ({ preselectedJob = null }) => {
   const [form, setForm] = useState(INITIAL_FORM);
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState("");
-  const [resume, setResume] = useState(null);
-  const [additionalDocument, setAdditionalDocument] = useState(null);
 
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [submittedResult, setSubmittedResult] = useState(null);
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
 
@@ -372,10 +371,21 @@ const ApplicationForm = ({ preselectedJob = null }) => {
         "Please add at least one technical or professional skill.";
     }
 
-    // Section E: Documents
-    if (!resume) {
-      nextErrors.resume =
-        "Please upload your resume (PDF, DOC, or DOCX, max 5 MB).";
+    // Section E: Documents (Public Google Drive URLs)
+    if (!form.resume_url.trim()) {
+      nextErrors.resume_url =
+        "Please paste your public Google Drive CV / resume link.";
+    } else if (!isValidGoogleDriveUrl(form.resume_url, { allowFolders: false })) {
+      nextErrors.resume_url =
+        "Enter a valid https://drive.google.com/file/d/... or Google Docs link (set access to 'Anyone with the link').";
+    }
+
+    if (
+      form.additional_document_url.trim() &&
+      !isValidGoogleDriveUrl(form.additional_document_url, { allowFolders: true })
+    ) {
+      nextErrors.additional_document_url =
+        "Enter a valid https://drive.google.com file, folder, or Google Docs link.";
     }
 
     if (form.cover_letter.length > MAX_COVER_LETTER_LENGTH) {
@@ -433,23 +443,13 @@ const ApplicationForm = ({ preselectedJob = null }) => {
 
     submittingLockRef.current = true;
     setIsSubmitting(true);
-    setUploadProgress(5);
 
     try {
-      const result = await submitJobApplication(
-        {
-          ...(isGeneralApplication ? {} : { job_id: jobId }),
-          ...form,
-          skills: finalSkills,
-          resume,
-          additional_document: additionalDocument,
-        },
-        {
-          onProgress: (percent) => {
-            setUploadProgress(Math.max(5, percent));
-          },
-        },
-      );
+      const result = await submitJobApplication({
+        ...(isGeneralApplication ? {} : { job_id: jobId }),
+        ...form,
+        skills: finalSkills,
+      });
 
       setSubmittedResult({
         referenceId: result.referenceId,
@@ -461,7 +461,6 @@ const ApplicationForm = ({ preselectedJob = null }) => {
 
       setErrors({});
       setSubmitError("");
-      setUploadProgress(100);
 
       notifySuccess(
         "Application Submitted",
@@ -486,7 +485,6 @@ const ApplicationForm = ({ preselectedJob = null }) => {
     } finally {
       submittingLockRef.current = false;
       setIsSubmitting(false);
-      setUploadProgress(0);
     }
   };
 
@@ -1050,7 +1048,7 @@ const ApplicationForm = ({ preselectedJob = null }) => {
         {/* ================= SECTION E: DOCUMENTS ================= */}
         <fieldset
           className="application-form__section"
-          id="app-section-resume"
+          id="app-section-resume_url"
         >
           <legend className="application-form__section-legend">
             <span className="application-form__section-badge" aria-hidden="true">
@@ -1060,39 +1058,34 @@ const ApplicationForm = ({ preselectedJob = null }) => {
           </legend>
 
           <div className="application-form__stack">
-            <FileUpload
-              id="app-resume"
-              label="Resume / CV"
-              file={resume}
-              onChange={(selectedFile) => {
-                setResume(selectedFile);
-                if (selectedFile) clearFieldError("resume");
-              }}
-              onValidationError={(msg) =>
-                setErrors((prev) => ({ ...prev, resume: msg }))
-              }
-              error={errors.resume}
-              accept=".pdf,.doc,.docx"
-              maxSizeMb={5}
-              required
+            <p className="application-form__field-hint">
+              Upload your CV to Google Drive, set sharing access to{" "}
+              <strong>&ldquo;Anyone with the link&rdquo; (Viewer)</strong>, and paste
+              the link below. Google Docs links are also accepted.
+            </p>
+
+            <Input
+              id="app-resume_url"
+              name="resume_url"
+              label="Resume / CV (Public Google Drive Link) *"
+              type="url"
+              placeholder="https://drive.google.com/file/d/YOUR_FILE_ID/view?usp=sharing"
+              value={form.resume_url}
+              onChange={handleFieldChange("resume_url")}
+              error={errors.resume_url}
               disabled={isSubmitting}
+              required
             />
 
-            <FileUpload
-              id="app-additional_document"
-              label="Additional Document (Optional — Portfolio PDF, Certificates, etc.)"
-              file={additionalDocument}
-              onChange={(selectedFile) => {
-                setAdditionalDocument(selectedFile);
-                clearFieldError("additional_document");
-              }}
-              onValidationError={(msg) =>
-                setErrors((prev) => ({ ...prev, additional_document: msg }))
-              }
-              error={errors.additional_document}
-              accept=".pdf,.doc,.docx"
-              maxSizeMb={5}
-              required={false}
+            <Input
+              id="app-additional_document_url"
+              name="additional_document_url"
+              label="Additional Document Link (Optional — Google Drive File or Folder)"
+              type="url"
+              placeholder="https://drive.google.com/drive/folders/YOUR_FOLDER_ID"
+              value={form.additional_document_url}
+              onChange={handleFieldChange("additional_document_url")}
+              error={errors.additional_document_url}
               disabled={isSubmitting}
             />
 
@@ -1160,38 +1153,11 @@ const ApplicationForm = ({ preselectedJob = null }) => {
           )}
         </fieldset>
 
-        {/* Submission Progress Bar */}
-        {isSubmitting && (
-          <div
-            className="application-form__progress"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={uploadProgress}
-            aria-label="Application submission progress"
-          >
-            <div className="application-form__progress-head">
-              <span>
-                {uploadProgress < 100
-                  ? "Uploading resume and submitting application..."
-                  : "Finalizing your application..."}
-              </span>
-              <strong>{uploadProgress}%</strong>
-            </div>
-            <div className="application-form__progress-track">
-              <div
-                className="application-form__progress-bar"
-                style={{ width: `${uploadProgress}%` }}
-              />
-            </div>
-          </div>
-        )}
-
         {/* Submit Action */}
         <div className="application-form__footer">
           <p className="application-form__footer-note">
-            Please double-check your contact details and resume before
-            submitting.
+            Please double-check your contact details and verify your Google Drive
+            CV link is publicly viewable before submitting.
           </p>
 
           <Button
