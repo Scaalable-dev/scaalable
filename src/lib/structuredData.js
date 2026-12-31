@@ -14,7 +14,13 @@
    `renderPageJsonLdHtml`, so a crawler that never runs the app still sees it.
    ========================================================================== */
 
-import { ORGANIZATION_ID, SITE_NAME, WEBSITE_ID, absoluteUrl } from "./site";
+import {
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SOCIAL_IMAGE,
+  WEBSITE_ID,
+  absoluteUrl,
+} from "./site";
 
 const SCRIPT_ID = "page-jsonld";
 
@@ -75,6 +81,29 @@ export const webPage = ({ path, title, description, type = "WebPage" }) => ({
   isPartOf: { "@id": WEBSITE_ID },
   about: { "@id": ORGANIZATION_ID },
   publisher: { "@id": ORGANIZATION_ID },
+  inLanguage: "en",
+});
+
+export const article = ({
+  path,
+  title,
+  description,
+  datePublished,
+  section,
+  image = SOCIAL_IMAGE,
+}) => ({
+  "@type": "Article",
+  "@id": `${absoluteUrl(path)}#article`,
+  url: absoluteUrl(path),
+  headline: title,
+  description,
+  image,
+  ...(datePublished ? { datePublished } : {}),
+  ...(section ? { articleSection: section } : {}),
+  author: { "@id": ORGANIZATION_ID },
+  publisher: { "@id": ORGANIZATION_ID },
+  mainEntityOfPage: { "@id": `${absoluteUrl(path)}#webpage` },
+  isPartOf: { "@id": WEBSITE_ID },
   inLanguage: "en",
 });
 

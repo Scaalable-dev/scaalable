@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import ServiceRailCard from "./ServiceRailCard";
-import { IS_PRERENDER } from "../../../lib/prerender";
+
+const emptySubscribe = () => () => {};
 
 /* How many copies of the list sit side by side. Two is the minimum for a
    seamless loop; three keeps the strip filled on very wide monitors, where a
@@ -44,6 +45,11 @@ const ServiceRail = ({ cards }) => {
   const viewportRef = useRef(null);
   const stripRef = useRef(null);
   const listRef = useRef(null);
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -304,7 +310,7 @@ const ServiceRail = ({ cards }) => {
           {/* The prerender emits the first copy only: the other two are
               aria-hidden loop filler, and three copies of every service card
               tripled the landing page's static HTML. See lib/prerender.js. */}
-          {Array.from({ length: IS_PRERENDER ? 1 : COPIES }, (_, copy) => (
+          {Array.from({ length: isHydrated ? COPIES : 1 }, (_, copy) => (
             <ul
               className="srail__track"
               key={copy}

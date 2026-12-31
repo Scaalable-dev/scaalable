@@ -1,0 +1,18 @@
+# Scaalable
+
+> Scaalable builds high-performance websites, custom software platforms, UI/UX systems, AI automation workflows, and technical SEO foundations for startups, SMBs, and enterprises.
+
+## Core Pages
+- [Home](https://www.scaalable.com/): Overview of digital product engineering, workflow automation, and delivery capabilities.
+- [Services](https://www.scaalable.com/services): Web development, UI/UX engineering, custom software engineering, AI automation, technical SEO, digital growth, and managed IT support.
+- [Industries](https://www.scaalable.com/industries): Tailored roadmaps across 15 industries including Startups, SMBs, Enterprise, Healthcare, Finance, SaaS, E-Commerce, Real Estate, and Logistics.
+- [Projects](https://www.scaalable.com/projects): Case studies covering SaaS analytics portals, headless storefronts, AI support triage, patient intake platforms, real estate SEO, and fleet operations.
+- [Testimonials](https://www.scaalable.com/testimonials): Verified client stories, ratings, and delivery outcomes.
+- [Insights](https://www.scaalable.com/insights): Editorial guides on software engineering, web platforms, UI/UX, AI automation, and SEO/AEO/GEO.
+- [About](https://www.scaalable.com/about): Company background, mission, and engineering approach.
+- [Careers](https://www.scaalable.com/careers): Open roles and engineering opportunities.
+- [Contact](https://www.scaalable.com/contact): Project inquiries and consultations.
+
+## Contact
+- Website: https://www.scaalable.com/
+- Email: support@scaalable.com

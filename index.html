@@ -13,20 +13,63 @@
   <!-- Apple -->
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png" />
 
-  <!-- Fonts. Loaded here rather than via @import in the CSS bundle: the
-         import chained font discovery behind HTML -> JS -> CSS -> fonts CSS,
-         which alone put LCP past 6s on a throttled phone. The preconnects
-         let the browser open both origins while the stylesheet downloads. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
-    as="style" onload="this.onload=null;this.rel='stylesheet'" />
-
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-  </noscript>
+  <!-- Self-hosted Latin WOFF2 fonts: preloaded above-the-fold weights,
+       metric-matched fallback faces, and zero external Google Fonts chain. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/poppins-latin-700.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin.woff2" />
+  <style>
+    @font-face {
+      font-family: "InterFallback";
+      src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+      size-adjust: 107%;
+      ascent-override: 90%;
+      descent-override: 22%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: "PoppinsFallback";
+      src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+      size-adjust: 112%;
+      ascent-override: 93%;
+      descent-override: 28%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("/fonts/inter-latin.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Poppins";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("/fonts/poppins-latin-500.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Poppins";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("/fonts/poppins-latin-600.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Poppins";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("/fonts/poppins-latin-700.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Poppins";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("/fonts/poppins-latin-800.woff2") format("woff2");
+    }
+  </style>
 
   <!-- meta links -->
   <link rel="manifest" href="/site.webmanifest" />
@@ -149,35 +192,8 @@
       }
     </script>
 
-  <!-- Google tag (gtag.js). Kept inside the head element: it previously sat
-         after the head closed and before the body opened, invalid HTML the
-         parser has to repair. (Do not write a literal closing head tag in
-         this comment — Vite injects the build's script tags before the first
-         one it finds, comment or not, which commented out the entire app.)
-         `async` keeps it off the critical path. The config fires the initial
-         page_view; client-side route changes are reported from App.jsx, which
-         GA cannot see on its own in a single-page app. -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-    gtag("js", new Date());
-
-    gtag("config", "G-CN7N9RTL4T");
-
-    /* The gtag script itself is injected after the window load event: its
-       180KB was executing during app boot and cost around half a second of
-       mobile main-thread before first paint. Everything queued in dataLayer
-       above — including the initial page_view — is sent the moment it
-       arrives, so no data is lost, it just stops competing with the page. */
-    window.addEventListener("load", function () {
-      var s = document.createElement("script");
-      s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=G-CN7N9RTL4T";
-      document.head.appendChild(s);
-    });
-  </script>
+  <!-- Google tag (gtag.js): deferred externally after load + requestIdleCallback (4s fallback) or first interaction -->
+  <script src="/gtag-loader.js" defer></script>
 </head>
 
 <body>

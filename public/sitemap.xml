@@ -50,6 +50,66 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Industries -->
+  <url>
+    <loc>https://www.scaalable.com/industries</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/startups</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/smbs</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/enterprise</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/healthcare</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/real-estate</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/education</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/finance</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/ecommerce</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/restaurants</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/hospitality</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/legal</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/manufacturing</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/logistics</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/saas</loc>
+  </url>
+  <url>
+    <loc>https://www.scaalable.com/industries/professional</loc>
+  </url>
+
+  <url>
+    <loc>https://www.scaalable.com/testimonials</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://www.scaalable.com/contact</loc>
     <lastmod>2026-09-18</lastmod>
@@ -64,23 +124,23 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Blog -->
+  <!-- Insights -->
   <url>
-    <loc>https://www.scaalable.com/blog</loc>
+    <loc>https://www.scaalable.com/insights</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/about-scaalable</loc>
+    <loc>https://www.scaalable.com/insights/about-scaalable</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/website-design-development</loc>
+    <loc>https://www.scaalable.com/insights/website-design-development</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/ui-ux-engineering</loc>
+    <loc>https://www.scaalable.com/insights/ui-ux-engineering</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/search-engine-optimization</loc>
+    <loc>https://www.scaalable.com/insights/search-engine-optimization</loc>
   </url>
   <url>
-    <loc>https://www.scaalable.com/blog/ai-automation-solutions</loc>
+    <loc>https://www.scaalable.com/insights/ai-automation-solutions</loc>
   </url>
 </urlset>

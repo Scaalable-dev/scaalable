@@ -9,8 +9,8 @@
      FONT FAMILIES
      ======================================================================== */
 
-  --font-family-heading: "Poppins", sans-serif;
-  --font-family-body: "Inter", sans-serif;
+  --font-family-heading: "Poppins", "PoppinsFallback", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-body: "Inter", "InterFallback", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* ========================================================================
      FONT WEIGHTS

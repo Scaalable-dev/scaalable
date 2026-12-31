@@ -92,6 +92,7 @@ const About = () => {
                 height="713"
                 loading="eager"
                 decoding="async"
+                fetchPriority="high"
               />
             </Reveal>
           </div>

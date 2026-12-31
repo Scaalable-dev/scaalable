@@ -1,3 +1,5 @@
+import { SHOW_PROJECTS } from "../../../pages/ProjectsPage/projectsData";
+
 /* Every entry must map to a route registered in App.jsx — a link to a path with
    no route renders an empty layout rather than a 404. */
 const navLinks = [
@@ -20,9 +22,28 @@ const navLinks = [
     to: "/about",
   },
   {
-    id: "blog",
-    label: "Blog",
-    to: "/blog",
+    id: "industries",
+    label: "Industries",
+    to: "/industries",
+  },
+  ...(SHOW_PROJECTS
+    ? [
+        {
+          id: "projects",
+          label: "Projects",
+          to: "/projects",
+        },
+      ]
+    : []),
+  {
+    id: "testimonials",
+    label: "Testimonials",
+    to: "/testimonials",
+  },
+  {
+    id: "insights",
+    label: "Insights",
+    to: "/insights",
   },
   {
     id: "careers",

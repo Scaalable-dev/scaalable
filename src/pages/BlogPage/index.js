@@ -1,2 +1,4 @@
-export { default } from "./BlogPage";
-export { default as ArticlePage } from "./ArticlePage";
+import { lazy } from "react";
+
+export { default, default as InsightsPage } from "./BlogPage";
+export const ArticlePage = lazy(() => import("./ArticlePage"));

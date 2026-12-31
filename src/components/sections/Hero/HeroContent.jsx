@@ -5,36 +5,23 @@ import Badge from "../../ui/Badge";
 import Button from "../../ui/Button";
 import heroData from "./heroData";
 
-/* The entrance here is the CSS `animate-fade-up` utility — the same one the
-   About, Services and Contact heroes use — rather than the framer Reveal the
-   rest of the page keeps. Deliberate: this copy is the page's LCP, and Reveal
-   holds it at opacity 0 until the lazy motion-features chunk has loaded and
-   run, which on a throttled phone pushed LCP two seconds past first paint.
-   The CSS animation starts the moment the element exists and looks the same. */
+/* Keep hero LCP copy immediately visible at opacity: 1 in prerendered HTML
+   with zero JS or opacity-0 entrance blocking first paint. */
 const HeroContent = () => {
   return (
     <div className="hero__content">
-      <div className="animate-fade-up" style={{ "--delay": "50ms" }}>
+      <div>
         <Badge>{heroData.badge}</Badge>
       </div>
 
-      <h1
-        className="hero__title"
-      >
+      <h1 className="hero__title">
         {heroData.title.lead}{" "}
         <span className="hero__title-accent">{heroData.title.highlight}</span>
       </h1>
 
-      <p
-        className="hero__description animate-fade-up"
-        style={{ "--delay": "220ms" }}
-      >
-        {heroData.description}
-      </p>
+      <p className="hero__description">{heroData.description}</p>
 
-      <div className="hero__actions animate-fade-up" style={{ "--delay": "300ms" }}>
-        {/* Link, not a bare href — these cross routes now, and a plain anchor
-            would reload the app instead of navigating client-side. */}
+      <div className="hero__actions">
         <Button
           as={Link}
           to={heroData.primaryButton.to}
@@ -54,7 +41,7 @@ const HeroContent = () => {
         </Button>
       </div>
 
-      <ul className="hero__trust animate-fade-up" style={{ "--delay": "380ms" }}>
+      <ul className="hero__trust">
         {heroData.trust.map((item) => (
           <li key={item} className="hero__trust-item">
             <Check size={15} strokeWidth={3} />

@@ -30,6 +30,24 @@ export { renderPageJsonLdHtml } from "./lib/structuredData";
 
 import { HOME_PATH, homeSeo } from "./pages/HomePage/homeData";
 import { ABOUT_PATH, aboutSeo } from "./pages/AboutPage/aboutData";
+import { industries } from "./pages/ServicePage/Industries/industriesData";
+import {
+  INDUSTRIES_PATH,
+  industriesSeo,
+  industryDetailSeo,
+} from "./pages/IndustriesPage/industriesPageData";
+import {
+  PROJECTS_PATH,
+  SHOW_PROJECTS,
+  projectDetailSeo,
+  projects,
+  projectsSeo,
+} from "./pages/ProjectsPage/projectsData";
+export { PROJECTS_PATH, SHOW_PROJECTS, projects };
+import {
+  TESTIMONIALS_PATH,
+  testimonialsSeo,
+} from "./pages/TestimonialsPage/testimonialsPageData";
 import { CONTACT_PATH, contactSeo } from "./pages/ContactPage/contactData";
 import { SERVICES_PATH, servicesSeo } from "./pages/ServicePage/servicesData";
 import {
@@ -43,10 +61,12 @@ import { IT_SUPPORT_PATH, itSupportSeo } from "./pages/ItSupportPage/itSupportDa
 import { SOFTWARE_ENGINEERING_PATH, softwareSeo } from "./pages/SoftwareEngineeringPage/softwareEngineeringData";
 import { GROWTH_PATH, seo as growthSeo } from "./pages/DigitalGrowthPage/growthData";
 import { notFoundSeo } from "./pages/notFoundData";
-import { absoluteUrl } from "./lib/site";
-import { webPage, breadcrumbs } from "./lib/structuredData";
-
-import { blogArticles, blogSeo } from "./pages/BlogPage/blogArticles";
+import {
+  INSIGHTS_PATH,
+  articleSeo,
+  blogArticles,
+  insightsSeo,
+} from "./pages/BlogPage/blogArticles";
 import { careersSeo } from "./data/jobs";
 
 /* Each route, and the file it is written to. `out` is relative to dist/ and
@@ -60,30 +80,6 @@ import { careersSeo } from "./data/jobs";
    The 404 is prerendered too, to a flat 404.html rather than a directory: the
    route matches nothing in particular, so there is no path to place it at —
    it exists for the host to serve when a URL matches no file. */
-
-const articleSeo = (slug) => {
-  const article = blogArticles[slug];
-
-  return {
-    meta: {
-      title: `${article.title} | Scaalable Insights`,
-      description: article.intro,
-      canonical: absoluteUrl(`/blog/${slug}`),
-    },
-    jsonLd: [
-      webPage({
-        path: `/blog/${slug}`,
-        title: article.title,
-        description: article.intro,
-        type: "Article",
-      }),
-      breadcrumbs([
-        { name: "Blog", path: "/blog" },
-        { name: article.category, path: `/blog/${slug}` },
-      ]),
-    ],
-  };
-};
 
 export const routes = [
   { path: HOME_PATH, out: "index.html", seo: homeSeo },
@@ -100,12 +96,29 @@ export const routes = [
   { path: SOFTWARE_ENGINEERING_PATH, out: "software-engineering/index.html", seo: softwareSeo },
   { path: GROWTH_PATH, out: "digital-growth/index.html", seo: growthSeo },
   { path: ABOUT_PATH, out: "about/index.html", seo: aboutSeo },
+  { path: INDUSTRIES_PATH, out: "industries/index.html", seo: industriesSeo },
+  ...industries.map((industry) => ({
+    path: `${INDUSTRIES_PATH}/${industry.id}`,
+    out: `industries/${industry.id}/index.html`,
+    seo: () => industryDetailSeo(industry),
+  })),
+  { path: PROJECTS_PATH, out: "projects/index.html", seo: projectsSeo },
+  ...projects.map((project) => ({
+    path: `${PROJECTS_PATH}/${project.slug}`,
+    out: `projects/${project.slug}/index.html`,
+    seo: () => projectDetailSeo(project),
+  })),
+  {
+    path: TESTIMONIALS_PATH,
+    out: "testimonials/index.html",
+    seo: testimonialsSeo,
+  },
   { path: CONTACT_PATH, out: "contact/index.html", seo: contactSeo },
 
-  { path: "/blog", out: "blog/index.html", seo: blogSeo },
+  { path: INSIGHTS_PATH, out: "insights/index.html", seo: insightsSeo },
   ...Object.keys(blogArticles).map((slug) => ({
-    path: `/blog/${slug}`,
-    out: `blog/${slug}/index.html`,
+    path: `${INSIGHTS_PATH}/${slug}`,
+    out: `insights/${slug}/index.html`,
     seo: () => articleSeo(slug),
   })),
 

@@ -3,7 +3,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, cwd(), '')
   const proxyTarget = env.VITE_DEV_PROXY_TARGET || 'http://localhost:5000'
 
@@ -22,11 +22,42 @@ export default defineConfig(({ mode }) => {
     },
 
     build: {
+      target: ['es2022', 'chrome107', 'safari16', 'firefox104'],
       // scripts/prerender.mjs reads dist/.vite/manifest.json to find which CSS
-      // and JS chunk each prerendered route needs. Without it the static HTML
-      // for /about would carry the global stylesheet only, and the page would
-      // sit unstyled until its lazy chunk pulled its own CSS in.
+      // and JS chunk each prerendered route needs.
       manifest: true,
+      rollupOptions: isSsrBuild
+        ? undefined
+        : {
+            output: {
+              manualChunks(id) {
+                if (!id.includes('node_modules')) return undefined
+                if (
+                  id.includes('/node_modules/react/') ||
+                  id.includes('\\node_modules\\react\\') ||
+                  id.includes('/node_modules/react-dom/') ||
+                  id.includes('\\node_modules\\react-dom\\') ||
+                  id.includes('/node_modules/scheduler/') ||
+                  id.includes('\\node_modules\\scheduler\\')
+                ) {
+                  return 'react-vendor'
+                }
+                if (
+                  id.includes('/node_modules/react-router') ||
+                  id.includes('\\node_modules\\react-router')
+                ) {
+                  return 'router-vendor'
+                }
+                if (
+                  id.includes('/node_modules/framer-motion') ||
+                  id.includes('\\node_modules\\framer-motion')
+                ) {
+                  return 'motion-vendor'
+                }
+                return undefined
+              },
+            },
+          },
     },
 
     ssr: {

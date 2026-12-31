@@ -633,7 +633,15 @@ const ServiceFlow = () => {
         />
 
         <span className="flow__core-body">
-          <img className="flow__core-logo" src={logoIcon} alt="Scaalable" />
+          <img
+            className="flow__core-logo"
+            src={logoIcon}
+            alt="Scaalable"
+            width="128"
+            height="128"
+            loading="lazy"
+            decoding="async"
+          />
 
           <span className="flow__core-brand">SCAALABLE</span>
           <span className="flow__core-label">DIGITAL FLOW CORE</span>

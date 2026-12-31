@@ -39,7 +39,7 @@ import { breadcrumbs, webPage } from "../../lib/structuredData";
 
 import "./AboutScaalablePage.css";
 
-const ABOUT_SCAALABLE_PATH = "/blog/about-scaalable";
+const ABOUT_SCAALABLE_PATH = "/insights/about-scaalable";
 
 const aboutScaalableSeo = () => ({
   meta: {
@@ -57,7 +57,7 @@ const aboutScaalableSeo = () => ({
       type: "AboutPage",
     }),
     breadcrumbs([
-      { name: "Blog", path: "/blog" },
+      { name: "Insights", path: "/insights" },
       { name: "About Scaalable", path: ABOUT_SCAALABLE_PATH },
     ]),
   ],
@@ -271,8 +271,8 @@ const AboutScaalablePage = () => {
         <div className="as-hero__ambient" aria-hidden="true" />
         <Container>
           <div className="as-hero__breadcrumb-nav">
-            <Link to="/blog" className="as-hero__back-link">
-              ← Blog
+            <Link to="/insights" className="as-hero__back-link">
+              ← Insights
             </Link>
             <span className="as-hero__breadcrumb-sep" aria-hidden="true">/</span>
             <span className="as-hero__breadcrumb-current">About Scaalable</span>
@@ -281,59 +281,49 @@ const AboutScaalablePage = () => {
           <div className="as-hero__grid">
             {/* Left Content */}
             <div className="as-hero__content">
-              <Reveal amount={0}>
-                <Badge variant="primary" className="as-hero__badge">
-                  About Scaalable
-                </Badge>
-              </Reveal>
+              <Badge variant="primary" className="as-hero__badge">
+                About Scaalable
+              </Badge>
 
-              <Reveal delay={0.06} amount={0}>
-                <h1 id="as-hero-heading" className="as-hero__title">
-                  Building, Scaling &amp; Growing Companies with Tech
-                </h1>
-              </Reveal>
+              <h1 id="as-hero-heading" className="as-hero__title">
+                Building, Scaling &amp; Growing Companies with Tech
+              </h1>
 
-              <Reveal delay={0.12} amount={0}>
-                <p className="as-hero__lead">
-                  Scaalable is an IT Services, Software Development, AI, Automation, and Digital Growth company based in Kolkata, India. We connect technology decisions with long-term business goals.
-                </p>
-              </Reveal>
+              <p className="as-hero__lead">
+                Scaalable is an IT Services, Software Development, AI, Automation, and Digital Growth company based in Kolkata, India. We connect technology decisions with long-term business goals.
+              </p>
 
-              <Reveal delay={0.18} amount={0}>
-                <div className="as-hero__actions">
-                  <Button
-                    as={Link}
-                    to="/contact#contact-form"
-                    size="lg"
-                    endIcon={<ArrowRight size={18} aria-hidden="true" />}
-                  >
-                    Start a Conversation
-                  </Button>
-                  <Button
-                    as={Link}
-                    to="/services"
-                    variant="outline"
-                    size="lg"
-                  >
-                    Explore Services
-                  </Button>
-                </div>
-              </Reveal>
+              <div className="as-hero__actions">
+                <Button
+                  as={Link}
+                  to="/contact#contact-form"
+                  size="lg"
+                  endIcon={<ArrowRight size={18} aria-hidden="true" />}
+                >
+                  Start a Conversation
+                </Button>
+                <Button
+                  as={Link}
+                  to="/services"
+                  variant="outline"
+                  size="lg"
+                >
+                  Explore Services
+                </Button>
+              </div>
 
               {/* In-page quick jump navigation */}
-              <Reveal delay={0.24} amount={0}>
-                <nav className="as-hero__quicknav" aria-label="Quick section navigation">
-                  <span className="as-hero__quicknav-label">Jump to:</span>
-                  <a href="#who-we-are" className="as-hero__quicklink">Who We Are</a>
-                  <a href="#what-we-do" className="as-hero__quicklink">What We Do</a>
-                  <a href="#our-approach" className="as-hero__quicklink">Our Approach</a>
-                  <a href="#our-mission" className="as-hero__quicklink">Our Mission</a>
-                </nav>
-              </Reveal>
+              <nav className="as-hero__quicknav" aria-label="Quick section navigation">
+                <span className="as-hero__quicknav-label">Jump to:</span>
+                <a href="#who-we-are" className="as-hero__quicklink">Who We Are</a>
+                <a href="#what-we-do" className="as-hero__quicklink">What We Do</a>
+                <a href="#our-approach" className="as-hero__quicklink">Our Approach</a>
+                <a href="#our-mission" className="as-hero__quicklink">Our Mission</a>
+              </nav>
             </div>
 
             {/* Right Rich Technology Graphic */}
-            <Reveal className="as-hero__visual-container" delay={0.16} amount={0}>
+            <div className="as-hero__visual-container">
               <div className="as-tech-visual" aria-hidden="true">
                 <svg
                   viewBox="0 0 540 440"
@@ -477,7 +467,7 @@ const AboutScaalablePage = () => {
                   </g>
                 </svg>
               </div>
-            </Reveal>
+            </div>
           </div>
         </Container>
       </section>
@@ -715,17 +705,17 @@ const AboutScaalablePage = () => {
                 <div className="as-mission-pillars">
                   <div className="as-mission-pillar">
                     <HeartHandshake className="as-mission-pillar__icon" size={24} aria-hidden="true" />
-                    <h4>Business-First Mindset</h4>
+                    <h3>Business-First Mindset</h3>
                     <p>Every architecture and technical recommendation is tied directly to your practical operational goals.</p>
                   </div>
                   <div className="as-mission-pillar">
                     <Zap className="as-mission-pillar__icon" size={24} aria-hidden="true" />
-                    <h4>Practical Innovation</h4>
+                    <h3>Practical Innovation</h3>
                     <p>Applying modern AI and automation where it yields tangible time savings, not as buzzword add-ons.</p>
                   </div>
                   <div className="as-mission-pillar">
                     <ShieldCheck className="as-mission-pillar__icon" size={24} aria-hidden="true" />
-                    <h4>Uncompromised Integrity</h4>
+                    <h3>Uncompromised Integrity</h3>
                     <p>Clear project scopes, honest milestone timelines, and complete source code and deployment ownership.</p>
                   </div>
                 </div>
@@ -825,8 +815,8 @@ const AboutScaalablePage = () => {
 
               <Reveal delay={0.22} amount={0}>
                 <div className="as-cta-panel__back">
-                  <Link to="/blog" className="as-cta-panel__back-link">
-                    ← Back to Blog &amp; Insights
+                  <Link to="/insights" className="as-cta-panel__back-link">
+                    ← Back to Scaalable Insights
                   </Link>
                 </div>
               </Reveal>

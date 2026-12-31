@@ -8,7 +8,13 @@ import logo from "../../../assets/images/logo.webp";
 const Logo = () => {
   return (
     <Link to="/" className="logo" aria-label="Go to homepage">
-      <img src={logo} alt="Your Agency Logo" className="logo__image" />
+      <img
+        src={logo}
+        alt="Your Agency Logo"
+        width="168"
+        height="201"
+        className="logo__image"
+      />
     </Link>
   );
 };

@@ -99,8 +99,10 @@ const ProductJourney = () => {
               className="journey__logo"
               src={logoIcon}
               alt="Scaalable"
-              width="512"
-              height="512"
+              width="128"
+              height="128"
+              loading="lazy"
+              decoding="async"
               draggable="false"
             />
           </span>

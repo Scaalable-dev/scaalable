@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -23,11 +23,12 @@ import Button from "../../components/ui/Button";
 import JobCard from "../../components/careers/JobCard";
 import ApplicationForm from "../../components/careers/ApplicationForm";
 import { jobDetailSeo } from "../../data/jobs";
-import { IS_PRERENDER } from "../../lib/prerender";
 import { applyPageSeo } from "../../lib/pageMeta";
 import { getPublicJobById, getPublicJobs } from "../../services/jobsService";
 import { formatDate } from "../../utils/formatters";
 import "./JobDetailPage.css";
+
+const emptySubscribe = () => () => {};
 
 const pickRelatedJobs = (allJobs, currentJob, limit = 2) => {
   if (!currentJob || !Array.isArray(allJobs)) return [];
@@ -57,8 +58,14 @@ const JobDetailPage = () => {
 
   const requestKey = `${jobId || ""}:${reloadKey}`;
 
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
   const [detailState, setDetailState] = useState({
-    key: IS_PRERENDER ? requestKey : null,
+    key: null,
     job: null,
     relatedJobs: [],
     notFound: false,
@@ -66,7 +73,7 @@ const JobDetailPage = () => {
   });
 
   useEffect(() => {
-    if (IS_PRERENDER || !jobId) return undefined;
+    if (!isHydrated || !jobId) return undefined;
 
     const controller = new AbortController();
 
@@ -124,9 +131,9 @@ const JobDetailPage = () => {
       });
 
     return () => controller.abort();
-  }, [jobId, requestKey]);
+  }, [isHydrated, jobId, requestKey]);
 
-  const isLoading = !IS_PRERENDER && Boolean(jobId) && detailState.key !== requestKey;
+  const isLoading = isHydrated && Boolean(jobId) && detailState.key !== requestKey;
   const { job, relatedJobs, notFound, error } = detailState;
 
   useEffect(() => {

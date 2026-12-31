@@ -21,6 +21,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  PROJECTS_PATH,
+  SHOW_PROJECTS,
+  projects,
   render,
   renderPageJsonLdHtml,
   renderPageMetaHtml,
@@ -34,7 +37,7 @@ const DIST = join(ROOT, "dist");
    the chunk and stylesheet the route needs. These are the exact specifiers
    App.jsx lazy-imports, resolved to manifest keys. */
 const ROUTE_MODULES = {
-  "/": "index.html",
+  "/": "src/pages/HomePage/index.js",
   "/services": "src/pages/ServicePage/index.js",
   "/website-development": "src/pages/WebsiteDevelopmentPage/index.js",
   "/ui-ux-design": "src/pages/UiUxDesignPage/index.js",
@@ -44,18 +47,29 @@ const ROUTE_MODULES = {
   "/software-engineering": "src/pages/SoftwareEngineeringPage/index.js",
   "/digital-growth": "src/pages/DigitalGrowthPage/index.js",
   "/about": "src/pages/AboutPage/About.jsx",
+  "/industries": "src/pages/IndustriesPage/index.js",
+  "/projects": "src/pages/ProjectsPage/index.js",
+  "/testimonials": "src/pages/TestimonialsPage/index.js",
   "/contact": "src/pages/ContactPage/index.js",
   "/careers": "src/pages/CareersPage/index.js",
-"/blog": "src/pages/BlogPage/index.js",
+  "/insights": "src/pages/BlogPage/index.js",
   "/404": "src/pages/NotFound.jsx",
 };
 const routeModuleFor = (path) => {
-  if (path.startsWith("/blog/")) {
-    return "src/pages/BlogPage/index.js";
+  if (path.startsWith("/insights/")) {
+    return "src/pages/BlogPage/ArticlePage.jsx";
   }
 
   if (path.startsWith("/careers/")) {
     return "src/pages/CareersPage/index.js";
+  }
+
+  if (path.startsWith("/industries/")) {
+    return "src/pages/IndustriesPage/IndustryDetailPage.jsx";
+  }
+
+  if (path.startsWith("/projects/")) {
+    return "src/pages/ProjectsPage/ProjectDetailPage.jsx";
   }
 
   return ROUTE_MODULES[path];
@@ -113,18 +127,8 @@ const stripTemplateTags = (html) =>
    BODY
    ========================================================================== */
 
-/* Empties every inline <svg> while keeping the element itself, so CSS rules
-   and layout that select on it still match.
-
-   Icon and diagram geometry was 43% of the home page's static markup and
-   contributes nothing a crawler can read — the text beside an icon already
-   says what it is. This is safe for the same reason the marquee copies are:
-   nothing hydrates, so the client renders the full artwork on mount and the
-   static file never has to match it.
-
-   Deliberately not applied to the <head>: the JSON-LD there is not markup. */
-const stripSvgContents = (html) =>
-  html.replace(/<svg\b([^>]*)>[\s\S]*?<\/svg>/g, "<svg$1></svg>");
+/* SVG geometry stays intact in prerendered HTML so client hydrateRoot()
+   matches the server DOM cleanly without hydration mismatches. */
 
 /* ==========================================================================
    MAIN
@@ -136,30 +140,59 @@ const manifest = JSON.parse(
   await readFile(join(DIST, ".vite", "manifest.json"), "utf8"),
 );
 
-/* The entry chunk's own CSS is already linked by the template; only the
-   difference a route adds needs injecting. */
-const baseCss = new Set(collectCss(manifest, "index.html"));
+/* The entry chunk's own CSS is linked in the template; inline both the
+   base stylesheet and each route's CSS directly into the prerendered <head>
+   so initial paint has zero render-blocking stylesheet round-trips and zero
+   FOUC. Client-side navigations still inject destination CSS on demand via
+   Vite's module loader. */
+const baseCssFiles = collectCss(manifest, "index.html");
+const baseCss = new Set(baseCssFiles);
+const inlineCssCache = new Map();
+
+const readInlineCss = async (file) => {
+  if (!inlineCssCache.has(file)) {
+    const raw = await readFile(join(DIST, file), "utf8");
+    inlineCssCache.set(file, raw.replace(/<\/style/gi, "<\\/style"));
+  }
+  return inlineCssCache.get(file);
+};
+
+const baseCssBundle = (await Promise.all(baseCssFiles.map(readInlineCss))).join("\n");
+
+let htmlWithInlinedBase = template;
+for (const file of baseCssFiles) {
+  const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  htmlWithInlinedBase = htmlWithInlinedBase.replace(
+    new RegExp(`\\n?\\s*<link[^>]*href="/${escaped}"[^>]*>`, "gi"),
+    "",
+  );
+}
+if (baseCssBundle) {
+  htmlWithInlinedBase = htmlWithInlinedBase.replace(
+    "</head>",
+    `  <style data-ssr-css="base">${baseCssBundle}</style>\n  </head>`,
+  );
+}
 
 for (const route of routes) {
   const seo = route.seo();
 
-  const body = stripSvgContents(await render(route.path));
+  const body = await render(route.path);
 
   const routeCss = collectCss(manifest, routeModuleFor(route.path)).filter(
     (file) => !baseCss.has(file),
   );
+  const routeCssBundle = (await Promise.all(routeCss.map(readInlineCss))).join("\n");
 
   const head = [
     renderPageMetaHtml(seo.meta),
     renderPageJsonLdHtml(seo.jsonLd),
-    ...routeCss.map(
-      (file) => `<link rel="stylesheet" crossorigin href="/${file}" />`,
-    ),
+    routeCssBundle ? `<style data-ssr-css="route">${routeCssBundle}</style>` : "",
   ]
     .filter(Boolean)
     .join("\n    ");
 
-  const html = stripTemplateTags(template)
+  const html = stripTemplateTags(htmlWithInlinedBase)
     .replace("</head>", `  ${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 
@@ -168,6 +201,51 @@ for (const route of routes) {
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, html, "utf8");
 
+  /* Also emit a sibling flat .html file for non-root directory routes so hosts
+     and `vite preview` serve prerendered HTML for both `/route` and `/route/`. */
+  if (route.out.endsWith("/index.html") && route.out !== "index.html") {
+    const cleanOutPath = join(
+      DIST,
+      route.out.replace(/\/index\.html$/, ".html"),
+    );
+    await writeFile(cleanOutPath, html, "utf8");
+  }
+
   const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
   console.log(`prerendered ${route.path.padEnd(10)} -> ${route.out.padEnd(20)} ${kb} kB`);
+}
+
+/* Sync dist/sitemap.xml with SHOW_PROJECTS so flipping the single flag in
+   src/pages/ProjectsPage/projectsData.js automatically adds or removes
+   /projects and its case-study slugs without editing sitemap.xml by hand. */
+const sitemapPath = join(DIST, "sitemap.xml");
+const sitemapRaw = await readFile(sitemapPath, "utf8");
+const withoutProjects = sitemapRaw.replace(
+  /\n\s*<!-- Projects -->[\s\S]*?(?=\n\s*<url>[\s\S]*?<loc>https:\/\/www\.scaalable\.com\/testimonials<\/loc>)/,
+  "",
+);
+
+if (SHOW_PROJECTS) {
+  const projectUrls = [
+    `  <!-- Projects -->`,
+    `  <url>`,
+    `    <loc>https://www.scaalable.com${PROJECTS_PATH}</loc>`,
+    `    <changefreq>monthly</changefreq>`,
+    `    <priority>0.8</priority>`,
+    `  </url>`,
+    ...projects.map(
+      (project) =>
+        `  <url>\n    <loc>https://www.scaalable.com${PROJECTS_PATH}/${project.slug}</loc>\n  </url>`,
+    ),
+  ].join("\n");
+
+  const updatedSitemap = withoutProjects.replace(
+    /(\n\s*<url>\s*\n\s*<loc>https:\/\/www\.scaalable\.com\/testimonials<\/loc>)/,
+    `\n\n${projectUrls}$1`,
+  );
+  await writeFile(sitemapPath, updatedSitemap, "utf8");
+  console.log(`sitemap.xml updated: included ${projects.length + 1} project URLs`);
+} else {
+  await writeFile(sitemapPath, withoutProjects, "utf8");
+  console.log("sitemap.xml updated: Projects URLs hidden (SHOW_PROJECTS = false)");
 }

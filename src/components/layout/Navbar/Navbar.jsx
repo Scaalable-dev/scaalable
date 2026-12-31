@@ -1,17 +1,18 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
 import { LogIn, Menu } from "lucide-react";
 
 import Container from "../../ui/Container";
 import Button from "../../ui/Button";
 
 import NavLinks from "./NavLinks.jsx";
-import MobileMenu from "./MobileMenu";
 
-import logo from "../../../assets/images/logo.webp";
+import logo1x from "../../../assets/images/logo-42x50.webp";
+import logo2x from "../../../assets/images/logo-84x100.webp";
 
 import "./Navbar.css";
+
+const MobileMenu = lazy(() => import("./MobileMenu"));
 
 /* Matches the breakpoint in Navbar.css where the drawer is replaced by the
    desktop link row. */
@@ -63,10 +64,11 @@ const Navbar = () => {
             label-in-name — speech-input users say what they can see. */}
         <Link to="/" className="navbar__logo">
           <img
-            src={logo}
+            src={logo1x}
+            srcSet={`${logo1x} 1x, ${logo2x} 2x`}
             alt="Scaalable"
-            width="168"
-            height="201"
+            width="40"
+            height="48"
             className="navbar__logo-image"
           />
 
@@ -113,12 +115,11 @@ const Navbar = () => {
           <Menu size={24} />
         </button>
 
-        {/* Mobile drawer — AnimatePresence lives here so the exit animation
-            can run after `isMenuOpen` flips to false. */}
+        {/* Mobile drawer — lazy-loaded on demand when toggled open. */}
 
-        <AnimatePresence>
+        <Suspense fallback={null}>
           {isMenuOpen && <MobileMenu onClose={closeMenu} />}
-        </AnimatePresence>
+        </Suspense>
       </nav>
     </Container>
   );

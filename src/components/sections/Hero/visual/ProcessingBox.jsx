@@ -53,6 +53,7 @@ const ProcessingBox = forwardRef(function ProcessingBox(
               alt="Scaalable"
               width="128"
               height="128"
+              decoding="async"
             />
 
             <span className="pbox__wordmark">SCAALABLE</span>

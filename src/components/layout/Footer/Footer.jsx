@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
-import logo from "../../../assets/images/logo.webp";
+import logo1x from "../../../assets/images/logo-42x50.webp";
+import logo2x from "../../../assets/images/logo-84x100.webp";
 
 import Button from "../../ui/Button";
 import Container from "../../ui/Container";
@@ -44,7 +45,16 @@ const Footer = () => {
                   name, and an accessible name that differs from them fails
                   label-in-name. */}
               <Link to="/" className="fx__lockup">
-               <img className="fx__mark" src={logo} alt="Scaalable" />
+                <img
+                  className="fx__mark"
+                  src={logo1x}
+                  srcSet={`${logo1x} 1x, ${logo2x} 2x`}
+                  alt="Scaalable"
+                  width="40"
+                  height="48"
+                  loading="lazy"
+                  decoding="async"
+                />
 
                 <span className="fx__names">
                   <span className="fx__wordmark">SCAALABLE</span>

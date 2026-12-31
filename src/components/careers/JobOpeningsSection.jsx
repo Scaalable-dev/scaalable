@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   AlertCircle,
   ChevronLeft,
@@ -14,9 +14,10 @@ import SectionHeading from "../ui/SectionHeading";
 import Button from "../ui/Button";
 import Reveal from "../ui/Reveal";
 import JobCard from "./JobCard";
-import { IS_PRERENDER } from "../../lib/prerender";
 import { getPublicJobs } from "../../services/jobsService";
 import "./JobOpeningsSection.css";
+
+const emptySubscribe = () => () => {};
 
 const INITIAL_PAGINATION = {
   page: 1,
@@ -31,8 +32,14 @@ const JobOpeningsSection = () => {
 
   const requestKey = `${currentPage}:${reloadKey}`;
 
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
   const [fetchState, setFetchState] = useState({
-    key: IS_PRERENDER ? requestKey : null,
+    key: null,
     jobs: [],
     pagination: INITIAL_PAGINATION,
     error: "",
@@ -54,7 +61,7 @@ const JobOpeningsSection = () => {
   });
 
   useEffect(() => {
-    if (IS_PRERENDER) return undefined;
+    if (!isHydrated) return undefined;
 
     const controller = new AbortController();
 
@@ -111,9 +118,9 @@ const JobOpeningsSection = () => {
       });
 
     return () => controller.abort();
-  }, [currentPage, requestKey]);
+  }, [isHydrated, currentPage, requestKey]);
 
-  const isLoading = !IS_PRERENDER && fetchState.key !== requestKey;
+  const isLoading = isHydrated && fetchState.key !== requestKey;
   const { jobs, pagination, error } = fetchState;
 
   const categories = useMemo(
